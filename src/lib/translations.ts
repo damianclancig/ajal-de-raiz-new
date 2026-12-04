@@ -315,7 +315,19 @@ export const translations = {
   'Images_and_Videos': { en: 'Images and Videos', es: 'Imágenes y Videos', pt: 'Imagens e Vídeos' },
   'Old_Price_Optional': { en: 'Old Price (Optional)', es: 'Precio Anterior (Opcional)', pt: 'Preço Anterior (Opcional)' },
   'Product_Care': { en: 'Product Care', es: 'Cuidados del Producto', pt: 'Cuidados do Produto' },
-  'Use_symbols_for_bullets': { en: 'Use the following symbols for bullets:', es: 'Usa los siguientes símbolos para las viñetas:', pt: 'Use os seguintes símbolos para os marcadores:' },
+  'Use_symbols_for_bullets': {
+    en: 'Start each line with a symbol to display its icon automatically:',
+    es: 'Iniciá cada línea con un símbolo para mostrar su ícono automáticamente:',
+    pt: 'Inicie cada linha com um símbolo para exibir seu ícone automaticamente:',
+  },
+  'Care_Placeholder': {
+    en: 'Example:\n* Light, well-draining substrate\n- Water once a week in summer\n+ Bright indirect light',
+    es: 'Ej:\n* Sustrato liviano con buen drenaje\n- Regar 1 vez por semana en verano\n+ Luz indirecta brillante',
+    pt: 'Ex:\n* Substrato leve com boa drenagem\n- Regar 1 vez por semana no verão\n+ Luz indireta brilhante',
+  },
+  'Care_General': { en: 'General', es: 'General', pt: 'Geral' },
+  'Care_Watering': { en: 'Watering', es: 'Riego', pt: 'Rega' },
+  'Care_Light': { en: 'Light', es: 'Luz', pt: 'Luz' },
 
   // Toast Notifications
   'Product_Deactivated_Title': { en: 'Product Deactivated', es: 'Producto Desactivado', pt: 'Produto Desativado' },
@@ -467,6 +479,9 @@ export const translations = {
   'View_All_Shipping_Zones': { en: 'View all zones & rates', es: 'Ver todas las zonas y tarifas', pt: 'Ver todas as zonas e tarifas' },
   'Check_Your_Zone_Placeholder': { en: 'Check your postal code (e.g. 1876)', es: 'Consultá tu código postal (ej. 1876)', pt: 'Consulte seu CEP (ex. 1876)' },
   'Check_Zone': { en: 'Check', es: 'Consultar', pt: 'Consultar' },
+  'Field_Required': { en: 'Complete this field', es: 'Completa este campo', pt: 'Preencha este campo' },
+  'Field_Must_Be_Greater_Than_Zero': { en: 'Must be greater than 0', es: 'Debe ser mayor a 0', pt: 'Deve ser maior que 0' },
+  'Field_Must_Be_Zero_Or_Greater': { en: 'Must be 0 or greater', es: 'Debe ser 0 o mayor', pt: 'Deve ser 0 ou maior' },
 
   'Is_Admin': { en: 'Is Admin', es: 'Es Administrador', pt: 'É Administrador' },
   'Edit_User': { en: 'Edit User', es: 'Editar Usuario', pt: 'Editar Usuário' },

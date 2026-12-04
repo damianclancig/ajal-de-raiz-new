@@ -38,18 +38,21 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
         const db = await getDb();
         const productsCollection = db.collection('products');
 
-        const name = formData.get('name') as string;
+        const name = ((formData.get('name') as string) || '').trim();
+        const description = ((formData.get('description') as string) || '').trim();
+        const category = ((formData.get('category') as string) || '').trim();
         const price = parseFloat(formData.get('price') as string);
         const oldPrice = parseFloat(formData.get('oldPrice') as string);
-        const countInStock = parseInt(formData.get('countInStock') as string, 10);
+        const rawStock = ((formData.get('countInStock') as string) || '').trim();
+        const countInStock = parseInt(rawStock, 10);
         const weightGrams = parseInt(formData.get('weightGrams') as string, 10);
         const lengthCm = parseFloat(formData.get('lengthCm') as string);
         const widthCm = parseFloat(formData.get('widthCm') as string);
         const heightCm = parseFloat(formData.get('heightCm') as string);
         const images = getImagesFromFormData(formData);
 
-        if (!name || isNaN(price)) {
-            return { success: false, message: "Name and Price are required." };
+        if (!name || !description || !category || isNaN(price) || price <= 0 || rawStock === '' || isNaN(countInStock) || countInStock < 0) {
+            return { success: false, message: 'Completá todos los campos obligatorios del producto (nombre, descripción, categoría, precio mayor a 0 y stock).' };
         }
         if (
             isNaN(weightGrams) ||
@@ -77,9 +80,9 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
         const newProductData: Omit<Product, 'id'> = {
             name: name,
             slug: slug,
-            description: formData.get('description') as string || '',
+            description: description,
             care: formData.get('care') as string || '',
-            category: formData.get('category') as string || 'Uncategorized',
+            category: category,
             price: price,
             oldPrice: !isNaN(oldPrice) && oldPrice > 0 ? oldPrice : undefined,
             images: images,
@@ -88,7 +91,7 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
             state: 'activo' as ProductState,
             rating: 0,
             numReviews: 0,
-            countInStock: isNaN(countInStock) ? 0 : countInStock,
+            countInStock: countInStock,
             dataAiHint: '',
             weightGrams,
             dimensions: {
@@ -129,10 +132,13 @@ export async function updateProduct(productId: string, formData: FormData): Prom
         const db = await getDb();
         const productsCollection = db.collection('products');
 
-        const name = formData.get('name') as string;
+        const name = ((formData.get('name') as string) || '').trim();
+        const description = ((formData.get('description') as string) || '').trim();
+        const category = ((formData.get('category') as string) || '').trim();
         const price = parseFloat(formData.get('price') as string);
         const oldPrice = parseFloat(formData.get('oldPrice') as string);
-        const countInStock = parseInt(formData.get('countInStock') as string, 10);
+        const rawStock = ((formData.get('countInStock') as string) || '').trim();
+        const countInStock = parseInt(rawStock, 10);
         const weightGrams = parseInt(formData.get('weightGrams') as string, 10);
         const lengthCm = parseFloat(formData.get('lengthCm') as string);
         const widthCm = parseFloat(formData.get('widthCm') as string);
@@ -141,8 +147,8 @@ export async function updateProduct(productId: string, formData: FormData): Prom
         const images = getImagesFromFormData(formData);
 
 
-        if (!name || isNaN(price)) {
-            return { success: false, message: "Name and Price are required." };
+        if (!name || !description || !category || isNaN(price) || price <= 0 || rawStock === '' || isNaN(countInStock) || countInStock < 0) {
+            return { success: false, message: 'Completá todos los campos obligatorios del producto (nombre, descripción, categoría, precio mayor a 0 y stock).' };
         }
         if (!['activo', 'inactivo', 'vendido'].includes(state)) {
             return { success: false, message: 'Invalid state value.' };
@@ -165,15 +171,15 @@ export async function updateProduct(productId: string, formData: FormData): Prom
 
         const updateFields: { [key: string]: any } = {
             name: name,
-            description: formData.get('description') as string,
+            description: description,
             care: formData.get('care') as string || '',
-            category: formData.get('category') as string,
+            category: category,
             price: price,
             images: images,
             brand: formData.get('brand') as string,
             isFeatured: formData.get('isFeatured') === 'on',
             state: state,
-            countInStock: isNaN(countInStock) ? 0 : countInStock,
+            countInStock: countInStock,
             weightGrams,
             dimensions: {
                 lengthCm,
