@@ -87,7 +87,7 @@ export default function ShippingZonesSection({ shippingSummary }: ShippingZonesS
   };
 
   return (
-    <section id="shipping-zones" className="container py-12 md:py-20">
+    <section id="shipping-zones" className="container py-12 md:py-20 scroll-mt-16">
       <div className="text-center mb-10">
         <h2 className="font-headline text-3xl md:text-4xl font-bold">
           {t('Shipping_Zones_Title')}

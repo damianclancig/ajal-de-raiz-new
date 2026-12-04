@@ -64,6 +64,7 @@ export default function HeaderNavLinks({ onLinkClick, isDesktop }: HeaderNavLink
     { href: "/", label: t("Home") },
     { href: "/products", label: t("Products") },
     { href: "/#services", label: t("Services") },
+    { href: "/#shipping-zones", label: t("Shipping_Admin") },
     { href: "/about", label: t("About_Us") },
     { href: "/#contact", label: t("Contact") },
   ];

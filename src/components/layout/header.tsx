@@ -72,7 +72,7 @@ export default function Header() {
 
         {/* Center Section: Desktop Nav */}
         <nav className="hidden md:flex flex-1 justify-center">
-          <div className="flex gap-4">
+          <div className="flex gap-1 lg:gap-4">
             <HeaderNavLinks isDesktop={true} />
           </div>
         </nav>
