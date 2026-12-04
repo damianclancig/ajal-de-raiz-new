@@ -26,14 +26,23 @@ import NextImage from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
 import imageCompression from 'browser-image-compression';
 import { logError } from '@/lib/log-service';
+import { cn } from '@/lib/utils';
 
 interface SingleImageUploaderProps {
   name: string;
   defaultValue?: string;
   folder?: string;
+  onChange?: (url: string) => void;
+  hasError?: boolean;
 }
 
-export default function SingleImageUploader({ name, defaultValue = '', folder }: SingleImageUploaderProps) {
+export default function SingleImageUploader({
+  name,
+  defaultValue = '',
+  folder,
+  onChange,
+  hasError = false,
+}: SingleImageUploaderProps) {
   const [imageUrl, setImageUrl] = useState<string>(defaultValue);
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
@@ -96,6 +105,7 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
       
       const data = await res.json();
       setImageUrl(data.secure_url);
+      onChange?.(data.secure_url);
       toast({
         title: t('Image_upload_success_title'),
         description: t('Image_upload_success_desc'),
@@ -129,13 +139,19 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
 
   const handleRemoveImage = () => {
     setImageUrl('');
+    onChange?.('');
   };
 
   return (
     <div className="space-y-4">
       <input type="hidden" name={name} value={imageUrl} />
       
-      <div className="relative aspect-square w-full border-2 border-dashed rounded-md flex flex-col items-center justify-center text-muted-foreground">
+      <div
+        className={cn(
+          'relative aspect-square w-full border-2 border-dashed rounded-md flex flex-col items-center justify-center text-muted-foreground transition-colors',
+          hasError && 'border-destructive'
+        )}
+      >
         {imageUrl ? (
           <>
             <NextImage

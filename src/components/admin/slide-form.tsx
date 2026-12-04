@@ -14,22 +14,21 @@
  * limitations under the License.
  */
 
+'use client';
 
-
-"use client";
-
-import React, { useTransition } from 'react';
+import React, { useState, useTransition } from 'react';
 import type { HeroSlide } from '@/lib/types';
 import { useLanguage } from '@/hooks/use-language';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { FieldError } from '@/components/ui/field-error';
 import { Loader2 } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { createSlide, updateSlide } from '@/lib/actions';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/card';
 import Link from 'next/link';
 import SingleImageUploader from './single-image-uploader';
 
@@ -43,53 +42,67 @@ export default function SlideForm({ slide }: SlideFormProps) {
   const { t } = useLanguage();
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
+  const [imageError, setImageError] = useState<string | undefined>(undefined);
 
-  const handleSubmit = (formData: FormData) => {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    const image = String(formData.get('image') || '').trim();
+
+    if (!image) {
+      setImageError(t('Slide_Image_Required'));
+      return;
+    }
+
+    setImageError(undefined);
+
     startTransition(async () => {
-      const action = slide
-        ? updateSlide.bind(null, slide.id)
-        : createSlide;
-
+      const action = slide ? updateSlide.bind(null, slide.id) : createSlide;
       const result = await action(formData);
 
       if (result?.success === false) {
-        toast({ title: t('Error_Title'), description: result.message, variant: "destructive" });
+        toast({ title: t('Error_Title'), description: result.message, variant: 'destructive' });
       } else {
         toast({
           title: slide ? t('Slide_Updated_Title') : t('Slide_Created_Title'),
-          description: t('Slide_Saved_Desc')
+          description: t('Slide_Saved_Desc'),
         });
       }
     });
   };
 
   return (
-    <form action={handleSubmit}>
+    <form onSubmit={handleSubmit} noValidate>
       <Card>
         <CardHeader>
           <CardTitle>{slide ? t('Update_Slide') : t('Create_Slide')}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="headline">{t('Headline')}</Label>
               <Input id="headline" name="headline" defaultValue={slide?.headline || ''} />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="subtext">{t('Subtext')}</Label>
               <Textarea id="subtext" name="subtext" defaultValue={slide?.subtext || ''} rows={4} />
               <p className="text-xs text-muted-foreground pt-1">
-                Para dar formato: usa *texto* para <b>negrita</b>, _texto_ para <u>subrayar</u>, y -texto- para <span className="line-through">tachar</span>.
+                {t('Slide_Format_Hint')}
               </p>
             </div>
-            <div>
-              <Label htmlFor="buttonLink">Enlace del Botón (Opcional)</Label>
-              <Input id="buttonLink" name="buttonLink" defaultValue={slide?.buttonLink || ''} placeholder="/products/nombre-del-producto" />
+            <div className="space-y-2">
+              <Label htmlFor="buttonLink">{t('Slide_Button_Link_Optional')}</Label>
+              <Input
+                id="buttonLink"
+                name="buttonLink"
+                defaultValue={slide?.buttonLink || ''}
+                placeholder="/products/nombre-del-producto"
+              />
               <p className="text-xs text-muted-foreground pt-1">
-                Si se deja vacío, el botón enlazará al catálogo general de productos.
+                {t('Slide_Button_Link_Hint')}
               </p>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label htmlFor="state">{t('State')}</Label>
               <Select name="state" defaultValue={slide?.state || 'habilitado'}>
                 <SelectTrigger>
@@ -103,11 +116,22 @@ export default function SlideForm({ slide }: SlideFormProps) {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="image">{t('Image')}</Label>
+            <Label htmlFor="image">{t('Image')} *</Label>
             <div className="max-w-sm mx-auto">
-              <SingleImageUploader name="image" defaultValue={slide?.image} folder={UPLOAD_FOLDER} />
+              <SingleImageUploader
+                name="image"
+                defaultValue={slide?.image}
+                folder={UPLOAD_FOLDER}
+                hasError={Boolean(imageError)}
+                onChange={(url) => {
+                  if (url.trim()) {
+                    setImageError(undefined);
+                  }
+                }}
+              />
+              <FieldError message={imageError} className="justify-center" />
               <p className="text-xs text-muted-foreground pt-2 text-center">
-                Se recomienda subir una imagen con una resolución de 1920x1080 píxeles para una visualización óptima en pantallas grandes.
+                {t('Slide_Image_Resolution_Hint')}
               </p>
             </div>
           </div>
@@ -122,5 +146,5 @@ export default function SlideForm({ slide }: SlideFormProps) {
         </CardFooter>
       </Card>
     </form>
-  )
+  );
 }
