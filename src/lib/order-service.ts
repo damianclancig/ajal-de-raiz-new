@@ -16,8 +16,6 @@
 
 
 
-'use server';
-
 import { auth } from '@/auth';
 import clientPromise from '@/lib/mongodb';
 import type { Order, User } from './types';
@@ -40,7 +38,14 @@ const orderFromDoc = (doc: any): Order | null => {
       ...item,
       productId: item.productId?.toString() || '',
     })),
+    subtotal: typeof doc.subtotal === 'number' ? doc.subtotal : doc.totalPrice,
+    shippingCost: typeof doc.shippingCost === 'number' ? doc.shippingCost : 0,
     totalPrice: doc.totalPrice,
+    deliveryMethod: doc.deliveryMethod === 'pickup' ? 'pickup' : 'shipping',
+    shippingZoneName: doc.shippingZoneName,
+    shippingZoneNumber: doc.shippingZoneNumber ?? null,
+    totalWeightGrams: typeof doc.totalWeightGrams === 'number' ? doc.totalWeightGrams : undefined,
+    shippingAddress: doc.shippingAddress,
     paymentMethod: doc.paymentMethod,
     status: doc.status,
     receiptUrl: doc.receiptUrl,
@@ -84,6 +89,10 @@ export const getPendingPaymentOrdersCount = async (): Promise<number> => {
 
 
 export const getAllOrders = async (): Promise<Order[]> => {
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
+    return [];
+  }
   const db = await getDb();
   const ordersCollection = db.collection('orders');
   const orders = await ordersCollection.aggregate([

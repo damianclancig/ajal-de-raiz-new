@@ -27,14 +27,34 @@ import { createPreference } from '@/lib/mercadopago-service';
 import { getCurrentUser } from '@/lib/user-service';
 import { sendNewOrderNotification, sendReceiptSubmittedNotification } from '@/lib/email-service';
 import { getPopulatedCart } from './cart'; // Importing from sibling module
-import type { ActionResponse, PaymentMethod, OrderItem, OrderStatus, Cart } from '@/lib/types';
+import { computeShippingQuote, getShippingSettings, getShippingZones } from '@/lib/shipping-service';
+import { getMissingAddressFields, isShippingAddressComplete } from '@/lib/address-utils';
+import type { ActionResponse, Address, DeliveryMethod, PaymentMethod, OrderItem, OrderStatus, Cart } from '@/lib/types';
 
 
-export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionResponse> {
+export async function createOrder(
+    paymentMethod: PaymentMethod,
+    deliveryMethod: DeliveryMethod = 'shipping'
+): Promise<ActionResponse> {
     const session = await auth();
     const user = await getCurrentUser();
     if (!session?.user?.id || !user) {
         return { success: false, message: "User not authenticated." };
+    }
+
+    if (!user.phone || user.phone.replace(/\D/g, '').length < 6) {
+        return {
+            success: false,
+            message: "Por favor, completá tu teléfono / WhatsApp en tu perfil antes de finalizar el pedido.",
+        };
+    }
+
+    if (deliveryMethod === 'shipping' && !isShippingAddressComplete(user.address)) {
+        const missing = getMissingAddressFields(user.address);
+        return {
+            success: false,
+            message: `Faltan datos obligatorios de tu dirección de envío: ${missing.join(', ')}.`,
+        };
     }
 
     const db = await getDb();
@@ -48,6 +68,30 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
     if (!cart || cart.items.length === 0) {
         return { success: false, message: "El carrito está vacío." };
     }
+
+    const [zones, settings] = await Promise.all([
+        getShippingZones(),
+        getShippingSettings(),
+    ]);
+
+    const quote = computeShippingQuote({
+        deliveryMethod,
+        postalCode: user.address?.zipCode,
+        subtotal: cart.totalPrice,
+        items: cart.items,
+        zones,
+        settings,
+    });
+
+    if (!quote.eligible) {
+        return { success: false, message: quote.message };
+    }
+
+    const subtotal = cart.totalPrice;
+    const shippingCost = quote.cost;
+    const finalTotal = subtotal + shippingCost;
+    const shippingAddressSnapshot: Address | undefined =
+        deliveryMethod === 'shipping' && user.address ? { ...user.address } : undefined;
 
     const orderItems: OrderItem[] = cart.items.map(item => ({
         productId: item.productId,
@@ -63,27 +107,39 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
         initialStatus = 'Pendiente de Pago';
     }
 
+    const baseOrderFields = {
+        userId: userId,
+        items: orderItems,
+        subtotal,
+        shippingCost,
+        totalPrice: finalTotal,
+        deliveryMethod,
+        shippingZoneName: quote.zoneName,
+        shippingZoneNumber: quote.zoneNumber,
+        totalWeightGrams: quote.totalWeightGrams,
+        ...(shippingAddressSnapshot ? { shippingAddress: shippingAddressSnapshot } : {}),
+        paymentMethod: paymentMethod,
+        status: initialStatus,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+    };
+
     // For MercadoPago, we create the preference first.
     if (paymentMethod === 'MercadoPago') {
+        let insertedOrderId: ObjectId | null = null;
         try {
             // Step 1: Create the order in DB to get an ID
-            const orderToInsert = {
-                userId: userId,
-                items: orderItems,
-                totalPrice: cart.totalPrice,
-                paymentMethod: paymentMethod,
-                status: initialStatus,
-                createdAt: new Date(),
-                updatedAt: new Date(),
-            };
-            const orderResult = await ordersCollection.insertOne(orderToInsert);
+            const orderResult = await ordersCollection.insertOne(baseOrderFields);
             const orderId = orderResult.insertedId;
+            insertedOrderId = orderId;
 
-            // Step 2: Create MP preference with the real order ID
+            // Step 2: Create MP preference with the real order ID + discriminated shipping item
             const preference = await createPreference({
                 id: orderId.toString(),
                 items: orderItems,
                 user: user,
+                shippingCost,
+                shippingZoneName: quote.zoneName,
             });
 
             // Step 3: Update the order with the preference details
@@ -120,26 +176,18 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
             return { success: true, message: "Order created, redirecting to payment.", init_point: preference.init_point };
 
         } catch (error) {
+            if (insertedOrderId) {
+                await ordersCollection.deleteOne({ _id: insertedOrderId }).catch(() => {});
+            }
             console.error("Failed to create MercadoPago preference or order:", error);
             const message = error instanceof Error ? error.message : 'An unknown error occurred with MercadoPago.';
-            // We don't create the order if the preference fails. The flow stops here.
             return { success: false, message: `No se pudo generar el enlace de pago: ${message}` };
         }
     }
 
     // --- Flow for other payment methods (Cash, Bank Transfer) ---
     try {
-        const orderToInsert = {
-            userId: userId,
-            items: orderItems,
-            totalPrice: cart.totalPrice,
-            paymentMethod: paymentMethod,
-            status: initialStatus,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-        };
-
-        const result = await ordersCollection.insertOne(orderToInsert);
+        const result = await ordersCollection.insertOne(baseOrderFields);
         const orderId = result.insertedId;
 
         for (const item of cart.items) {

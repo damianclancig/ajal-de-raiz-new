@@ -20,6 +20,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/providers/providers';
 import { Analytics } from '@vercel/analytics/react';
+import { getPublicShippingSummary } from '@/lib/shipping-service';
 import { PT_Sans, Belleza, Cormorant_Garamond } from 'next/font/google';
 
 const ptSans = PT_Sans({ 
@@ -91,16 +92,17 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const shippingSummary = await getPublicShippingSummary();
   
   return (
     <html lang="es" suppressHydrationWarning>
       <body className={`font-body antialiased ${ptSans.variable} ${belleza.variable} ${cormorantGaramond.variable}`}>
-        <Providers>
+        <Providers shippingSummary={shippingSummary}>
            {children}
         </Providers>
         <Analytics />

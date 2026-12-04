@@ -18,9 +18,11 @@ import ContactSection from "@/components/home/contact-section";
 import FeaturedProducts from "@/components/home/featured-products";
 import HeroBanner from "@/components/home/hero-banner";
 import ServicesSection from "@/components/home/services-section";
+import ShippingZonesSection from "@/components/home/shipping-zones-section";
 import { getFeaturedProducts } from "@/lib/product-service";
 import { getActiveSlides } from "@/lib/slide-service";
 import { getAllServices } from "@/lib/service-service";
+import { getPublicShippingSummary } from "@/lib/shipping-service";
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -40,7 +42,7 @@ export default async function Home() {
     console.error("Error al obtener sesión de auth:", error);
   }
 
-  const [featuredProducts, slides, services] = await Promise.all([
+  const [featuredProducts, slides, services, shippingSummary] = await Promise.all([
     getFeaturedProducts().catch((err) => {
       console.error("Error al cargar productos destacados en Home:", err);
       return null;
@@ -52,7 +54,8 @@ export default async function Home() {
     getAllServices().catch((err) => {
       console.error("Error al cargar servicios en Home:", err);
       return null;
-    })
+    }),
+    getPublicShippingSummary(),
   ]);
 
   return (
@@ -61,6 +64,7 @@ export default async function Home() {
       <FeaturedProducts products={featuredProducts} isAdmin={session?.user?.isAdmin} />
       <ServicesSection services={services} />
       <ContactSection />
+      <ShippingZonesSection shippingSummary={shippingSummary} />
     </div>
   );
 }

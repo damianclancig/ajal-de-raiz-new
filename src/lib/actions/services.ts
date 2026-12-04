@@ -19,106 +19,138 @@
 import { revalidatePath } from 'next/cache';
 import { ObjectId } from 'mongodb';
 import { redirect } from 'next/navigation';
-import { getDb } from '@/lib/product-service'; // Shared db access
+import { auth } from '@/auth';
+import { getDb } from '@/lib/product-service';
+import { getLanguage } from '@/lib/utils-server';
+import { translations } from '@/lib/translations';
 import type { ActionResponse, Service } from '@/lib/types';
 
+async function getServerTranslator() {
+  const lang = await getLanguage();
+  return (key: keyof typeof translations) => translations[key][lang] || translations[key].es;
+}
+
+async function isAdminSession(): Promise<boolean> {
+  const session = await auth();
+  return Boolean(session?.user?.isAdmin);
+}
+
 export async function createService(formData: FormData): Promise<ActionResponse> {
-    try {
-        const db = await getDb();
-        const servicesCollection = db.collection('services');
+  const t = await getServerTranslator();
+  if (!(await isAdminSession())) {
+    return { success: false, message: t('Unauthorized_Action') };
+  }
 
-        const details = (formData.get('details') as string)
-            .split('\n')
-            .map(line => line.trim())
-            .filter(line => line.length > 0);
+  try {
+    const db = await getDb();
+    const servicesCollection = db.collection('services');
 
-        const newService: Omit<Service, 'id'> = {
-            icon: formData.get('icon') as string,
-            title: formData.get('title') as string,
-            description: formData.get('description') as string,
-            details,
-            price: formData.get('price') as string,
-            note: formData.get('note') as string,
-            createdAt: new Date().toISOString(),
-            updatedAt: new Date().toISOString(),
-        };
+    const details = ((formData.get('details') as string) || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
 
-        if (!newService.title || !newService.icon) {
-            return { success: false, message: 'Title and Icon are required.' };
-        }
+    const newService: Omit<Service, 'id'> = {
+      icon: ((formData.get('icon') as string) || '').trim(),
+      title: ((formData.get('title') as string) || '').trim(),
+      description: ((formData.get('description') as string) || '').trim(),
+      details,
+      price: ((formData.get('price') as string) || '').trim(),
+      note: ((formData.get('note') as string) || '').trim(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
 
-        await servicesCollection.insertOne(newService);
-
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'An unknown error occurred.';
-        return { success: false, message: `Failed to create service: ${message}` };
+    if (!newService.title || !newService.description || !newService.price || !newService.icon) {
+      return { success: false, message: t('Service_Required_Fields') };
     }
-    revalidatePath('/admin/services');
-    revalidatePath('/');
-    redirect('/admin/services');
+
+    await servicesCollection.insertOne(newService);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('Generic_Error_Title');
+    return { success: false, message };
+  }
+
+  revalidatePath('/admin/services');
+  revalidatePath('/');
+  redirect('/admin/services');
 }
 
 export async function updateService(serviceId: string, formData: FormData): Promise<ActionResponse> {
-    if (!ObjectId.isValid(serviceId)) {
-        return { success: false, message: 'Invalid service ID.' };
+  const t = await getServerTranslator();
+  if (!(await isAdminSession())) {
+    return { success: false, message: t('Unauthorized_Action') };
+  }
+
+  if (!ObjectId.isValid(serviceId)) {
+    return { success: false, message: t('Service_Invalid_Id') };
+  }
+
+  try {
+    const db = await getDb();
+    const servicesCollection = db.collection('services');
+
+    const details = ((formData.get('details') as string) || '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0);
+
+    const updateData: Partial<Service> = {
+      icon: ((formData.get('icon') as string) || '').trim(),
+      title: ((formData.get('title') as string) || '').trim(),
+      description: ((formData.get('description') as string) || '').trim(),
+      details,
+      price: ((formData.get('price') as string) || '').trim(),
+      note: ((formData.get('note') as string) || '').trim(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    if (!updateData.title || !updateData.description || !updateData.price || !updateData.icon) {
+      return { success: false, message: t('Service_Required_Fields') };
     }
-    try {
-        const db = await getDb();
-        const servicesCollection = db.collection('services');
 
-        const details = (formData.get('details') as string)
-            .split('\n')
-            .map(line => line.trim())
-            .filter(line => line.length > 0);
+    const result = await servicesCollection.updateOne(
+      { _id: new ObjectId(serviceId) },
+      { $set: updateData }
+    );
 
-        const updateData: Partial<Service> = {
-            icon: formData.get('icon') as string,
-            title: formData.get('title') as string,
-            description: formData.get('description') as string,
-            details,
-            price: formData.get('price') as string,
-            note: formData.get('note') as string,
-            updatedAt: new Date().toISOString(),
-        };
-
-        if (!updateData.title || !updateData.icon) {
-            return { success: false, message: 'Title and Icon are required.' };
-        }
-
-        const result = await servicesCollection.updateOne(
-            { _id: new ObjectId(serviceId) },
-            { $set: updateData }
-        );
-
-        if (result.matchedCount === 0) {
-            return { success: false, message: 'Service not found.' };
-        }
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'An unknown error occurred.';
-        return { success: false, message: `Failed to update service: ${message}` };
+    if (result.matchedCount === 0) {
+      return { success: false, message: t('Service_Not_Found') };
     }
-    revalidatePath('/admin/services');
-    revalidatePath('/');
-    redirect('/admin/services');
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('Generic_Error_Title');
+    return { success: false, message };
+  }
+
+  revalidatePath('/admin/services');
+  revalidatePath('/');
+  redirect('/admin/services');
 }
 
 export async function deleteService(serviceId: string): Promise<ActionResponse> {
-    if (!ObjectId.isValid(serviceId)) {
-        return { success: false, message: 'Invalid service ID.' };
-    }
-    try {
-        const db = await getDb();
-        const servicesCollection = db.collection('services');
-        const result = await servicesCollection.deleteOne({ _id: new ObjectId(serviceId) });
+  const t = await getServerTranslator();
+  if (!(await isAdminSession())) {
+    return { success: false, message: t('Unauthorized_Action') };
+  }
 
-        if (result.deletedCount === 0) {
-            return { success: false, message: 'Service not found.' };
-        }
-    } catch (error) {
-        const message = error instanceof Error ? error.message : 'An unknown error occurred.';
-        return { success: false, message: `Failed to delete service: ${message}` };
+  if (!ObjectId.isValid(serviceId)) {
+    return { success: false, message: t('Service_Invalid_Id') };
+  }
+
+  try {
+    const db = await getDb();
+    const servicesCollection = db.collection('services');
+    const result = await servicesCollection.deleteOne({ _id: new ObjectId(serviceId) });
+
+    if (result.deletedCount === 0) {
+      return { success: false, message: t('Service_Not_Found') };
     }
-    revalidatePath('/admin/services');
-    revalidatePath('/');
-    return { success: true, message: 'Service deleted successfully.' };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : t('Generic_Error_Title');
+    return { success: false, message };
+  }
+
+  revalidatePath('/admin/services');
+  revalidatePath('/');
+  return { success: true, message: t('Service_Deleted_Desc') };
 }

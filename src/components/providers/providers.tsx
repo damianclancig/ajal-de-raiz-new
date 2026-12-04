@@ -26,8 +26,15 @@ import WhatsAppButton from '@/components/layout/whatsapp-button';
 import { SessionProvider } from 'next-auth/react';
 import { CartProvider } from '@/contexts/cart-context';
 import { NotificationProvider } from '@/contexts/notification-context';
+import type { PublicShippingSummary } from '@/lib/types';
 
-export function Providers({ children }: { children: React.ReactNode }) {
+export function Providers({
+  children,
+  shippingSummary,
+}: {
+  children: React.ReactNode;
+  shippingSummary: PublicShippingSummary;
+}) {
   return (
     <SessionProvider>
       <ThemeProvider
@@ -42,7 +49,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
               <div className="flex min-h-screen flex-col">
                 <Header />
                 <main className="flex-grow">{children}</main>
-                <Footer />
+                <Footer shippingSummary={shippingSummary} />
               </div>
               <WhatsAppButton />
               <Toaster />

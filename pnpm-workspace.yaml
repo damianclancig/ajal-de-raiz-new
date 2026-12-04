@@ -2,12 +2,10 @@ packages:
   - '.'
 
 overrides:
-  react: $react
-  react-dom: $react-dom
+  react: ^19.0.0
+  react-dom: ^19.0.0
 
 allowBuilds:
-  "@firebase/util": true
   esbuild: true
-  protobufjs: true
   sharp: true
   unrs-resolver: true

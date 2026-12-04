@@ -18,7 +18,7 @@
 'use client';
 
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import type { Cart, Product, PopulatedCart } from '@/lib/types';
+import type { PopulatedCart, Product } from '@/lib/types';
 import { useSession } from 'next-auth/react';
 import { getCart, addToCart as addToCartAction, updateCartItemQuantity, removeFromCart as removeFromCartAction } from '@/lib/actions';
 

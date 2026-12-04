@@ -30,6 +30,11 @@ const productFromDoc = (doc: any): Product | null => {
     return null;
   }
   const images = doc.images && doc.images.length > 0 ? doc.images : [NO_IMAGE_URL];
+  const weightGrams = typeof doc.weightGrams === 'number' && doc.weightGrams > 0 ? doc.weightGrams : 0;
+  const lengthCm = typeof doc.dimensions?.lengthCm === 'number' && doc.dimensions.lengthCm > 0 ? doc.dimensions.lengthCm : 0;
+  const widthCm = typeof doc.dimensions?.widthCm === 'number' && doc.dimensions.widthCm > 0 ? doc.dimensions.widthCm : 0;
+  const heightCm = typeof doc.dimensions?.heightCm === 'number' && doc.dimensions.heightCm > 0 ? doc.dimensions.heightCm : 0;
+  const hasShippingData = weightGrams > 0 && lengthCm > 0 && widthCm > 0 && heightCm > 0;
 
   return {
     id: doc._id.toString(),
@@ -48,6 +53,13 @@ const productFromDoc = (doc: any): Product | null => {
     isFeatured: doc.isFeatured || false,
     state: doc.state || 'inactivo',
     dataAiHint: doc.dataAiHint || 'product image',
+    weightGrams,
+    dimensions: {
+      lengthCm,
+      widthCm,
+      heightCm,
+    },
+    hasShippingData,
     createdAt: doc.createdAt?.toString(),
     updatedAt: doc.updatedAt?.toString(),
   };
@@ -71,7 +83,7 @@ export const getPaginatedProducts = async (params: {
   } = params;
 
   const db = await getDb();
-  const productsCollection = db.collection('products');
+  const productsCollection = db.collection<Product>('products');
 
   const query: Filter<Product> = {};
 
@@ -116,7 +128,7 @@ export const getPaginatedProducts = async (params: {
 
 export const getUniqueCategories = async (): Promise<string[]> => {
   const db = await getDb();
-  const productsCollection = db.collection('products');
+  const productsCollection = db.collection<Product>('products');
   const categories = await productsCollection.distinct('category', { state: 'activo' });
   return ['All', ...categories];
 }

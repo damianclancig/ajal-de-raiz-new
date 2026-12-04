@@ -33,6 +33,7 @@ export async function getPopulatedCart(userId: string): Promise<PopulatedCart | 
             userId,
             items: [],
             totalPrice: 0,
+            totalWeightGrams: 0,
         };
     }
 
@@ -47,7 +48,9 @@ export async function getPopulatedCart(userId: string): Promise<PopulatedCart | 
                     price: product.price,
                     quantity: item.quantity,
                     image: product.images[0],
-                    countInStock: product.countInStock
+                    countInStock: product.countInStock,
+                    weightGrams: product.weightGrams || 0,
+                    dimensions: product.dimensions || { lengthCm: 0, widthCm: 0, heightCm: 0 },
                 };
             }
             return null;
@@ -55,12 +58,17 @@ export async function getPopulatedCart(userId: string): Promise<PopulatedCart | 
     ).then(items => items.filter((item): item is PopulatedCartItem => item !== null));
 
     const totalPrice = populatedItems.reduce((total, item) => total + item.price * item.quantity, 0);
+    const totalWeightGrams = populatedItems.reduce(
+        (total, item) => total + (item.weightGrams || 0) * item.quantity,
+        0
+    );
 
     return {
         id: cart._id.toString(),
         userId,
         items: populatedItems,
         totalPrice,
+        totalWeightGrams,
     };
 }
 

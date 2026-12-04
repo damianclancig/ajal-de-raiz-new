@@ -49,10 +49,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-.genkit/*
 .env*
 !.env.example
-
-# firebase
-firebase-debug.log
-firestore-debug.log
+.directory

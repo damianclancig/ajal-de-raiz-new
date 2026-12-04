@@ -90,36 +90,40 @@ export async function updateUserProfile(formData: FormData): Promise<ActionRespo
         const userId = new ObjectId(session.user.id);
 
         const address: Address = {
-            street: formData.get('street') as string,
-            number: formData.get('number') as string,
-            city: formData.get('city') as string,
-            province: formData.get('province') as string,
-            country: "Argentina",
-            zipCode: formData.get('zipCode') as string,
-            instructions: formData.get('instructions') as string,
+            street: ((formData.get('street') as string) || '').trim(),
+            number: ((formData.get('number') as string) || '').trim(),
+            floorOrApt: ((formData.get('floorOrApt') as string) || '').trim(),
+            betweenStreets: ((formData.get('betweenStreets') as string) || '').trim(),
+            neighborhood: ((formData.get('neighborhood') as string) || '').trim(),
+            city: ((formData.get('city') as string) || '').trim(),
+            province: ((formData.get('province') as string) || '').trim(),
+            country: ((formData.get('country') as string) || 'Argentina').trim() || 'Argentina',
+            zipCode: ((formData.get('zipCode') as string) || '').trim(),
+            instructions: ((formData.get('instructions') as string) || '').trim(),
         };
 
-        const updateData: Partial<User> & { $unset?: { profileImage?: string } } = {
+        const updateData: Partial<User> = {
             name: formData.get('name') as string,
             phone: formData.get('phone') as string,
             address: address,
             updatedAt: new Date().toISOString(),
         };
 
+        const updateOperation: { $set: Partial<User>; $unset?: { profileImage: '' } } = {
+            $set: updateData,
+        };
+
         const profileImage = formData.get('profileImage') as string;
 
         if (profileImage) {
             updateData.profileImage = profileImage;
-        } else {
-            // If the profileImage field is present but empty, it means we should remove it.
-            if (formData.has('profileImage')) {
-                updateData.$unset = { profileImage: "" };
-            }
+        } else if (formData.has('profileImage')) {
+            updateOperation.$unset = { profileImage: '' };
         }
 
         const result = await usersCollection.updateOne(
             { _id: userId },
-            { $set: updateData }
+            updateOperation
         );
 
         if (result.matchedCount === 0) {
