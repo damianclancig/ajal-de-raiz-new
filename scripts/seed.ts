@@ -73,6 +73,12 @@ async function seedDatabase() {
                 isFeatured: getRandomBoolean(),
                 state: 'activo' as ProductState,
                 dataAiHint: 'product image',
+                weightGrams: Math.floor(Math.random() * 2500) + 250,
+                dimensions: {
+                    lengthCm: Math.floor(Math.random() * 25) + 10,
+                    widthCm: Math.floor(Math.random() * 25) + 10,
+                    heightCm: Math.floor(Math.random() * 35) + 10,
+                },
                 createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(), // Random date in last 30 days
                 updatedAt: new Date().toISOString(),
             };

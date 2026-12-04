@@ -22,7 +22,7 @@ import { usePathname } from "next/navigation";
 import { useLanguage } from "@/hooks/use-language";
 import { cn } from "@/lib/utils";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Package, Users2, Star, ShoppingBag, ShieldAlert, HeartHandshake } from "lucide-react";
+import { Package, Users2, Star, ShoppingBag, ShieldAlert, HeartHandshake, Truck } from "lucide-react";
 
 export default function AdminNav() {
   const { t } = useLanguage();
@@ -46,6 +46,12 @@ export default function AdminNav() {
       label: t('Orders_Admin'),
       active: pathname.startsWith(`/admin/orders`),
       icon: ShoppingBag
+    },
+    {
+      href: `/admin/shipping`,
+      label: t('Shipping_Admin'),
+      active: pathname.startsWith(`/admin/shipping`),
+      icon: Truck
     },
     {
       href: `/admin/services`,

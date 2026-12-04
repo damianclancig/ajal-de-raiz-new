@@ -16,8 +16,6 @@
 
 
 
-'use server';
-
 import { MercadoPagoConfig, Preference, Payment } from 'mercadopago';
 import type { OrderItem, User } from './types';
 import { logError } from './log-service';
@@ -30,21 +28,38 @@ interface PreferenceRequest {
     id: string;
     items: OrderItem[];
     user: User;
+    shippingCost?: number;
+    shippingZoneName?: string;
 }
 
 export async function createPreference(request: PreferenceRequest) {
   const client = getClient();
   const preference = new Preference(client);
 
+  const mpItems = request.items.map(item => ({
+    id: item.productId,
+    title: item.name,
+    quantity: item.quantity,
+    unit_price: item.price,
+    currency_id: 'ARS',
+    picture_url: item.image,
+  }));
+
+  if (request.shippingCost && request.shippingCost > 0) {
+    mpItems.push({
+      id: 'shipping-cost',
+      title: request.shippingZoneName
+        ? `Costo de envío (${request.shippingZoneName})`
+        : 'Costo de envío',
+      quantity: 1,
+      unit_price: request.shippingCost,
+      currency_id: 'ARS',
+      picture_url: '',
+    });
+  }
+
   const preferenceBody = {
-    items: request.items.map(item => ({
-        id: item.productId,
-        title: item.name,
-        quantity: item.quantity,
-        unit_price: item.price,
-        currency_id: 'ARS',
-        picture_url: item.image,
-    })),
+    items: mpItems,
     payer: {
         name: request.user.name || undefined,
         email: request.user.email || undefined,

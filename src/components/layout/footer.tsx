@@ -32,12 +32,22 @@ import {
 import Link from "next/link";
 import { Separator } from "../ui/separator";
 import { Button } from "@/components/ui/button";
+import type { PublicShippingSummary } from "@/lib/types";
+import { formatPrice } from "@/lib/utils";
 
-export default function Footer() {
-  const { t } = useLanguage();
+interface FooterProps {
+  shippingSummary?: PublicShippingSummary;
+}
+
+export default function Footer({ shippingSummary }: FooterProps) {
+  const { t, language } = useLanguage();
   const instagramUsername = process.env.NEXT_PUBLIC_INSTAGRAM_USERNAME || 'viveroajalderaiz';
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5491168793296';
-  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'viveroajalderaiz@gmail.com'
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'viveroajalderaiz@gmail.com';
+
+  const zone1 = shippingSummary?.zones.find((z) => z.zoneNumber === 1);
+  const zone2 = shippingSummary?.zones.find((z) => z.zoneNumber === 2);
+  const pickupEnabled = shippingSummary?.settings.pickupEnabled ?? true;
 
   return (
     <footer id="page-footer" className="border-t bg-card text-card-foreground">
@@ -113,11 +123,47 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-8 border-t pt-6 grid grid-cols-1 md:grid-cols-3 text-center md:text-left gap-8">
+        <div className="mt-8 border-t pt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 text-center md:text-left gap-8">
             <div className="flex-1">
                 <h4 className="font-semibold mb-1">{t('Opening_Hours')}</h4>
                 <p className="text-sm text-muted-foreground">{t('Monday_to_Friday')}</p>
                 <p className="text-sm text-muted-foreground">{t('Saturdays')}</p>
+            </div>
+             <div className="flex-1 space-y-1">
+                <h4 className="font-semibold mb-1">{t('Shipping_Admin')}</h4>
+                {pickupEnabled && (
+                  <p className="text-sm text-muted-foreground">
+                    <strong className="text-foreground">Retiro sin cargo</strong> en punto de encuentro en Bernal.
+                  </p>
+                )}
+                {zone1 && (
+                  <p className="text-sm text-muted-foreground">
+                    {zone1.basePrice === 0 && zone1.freeShippingMinAmount === 0
+                      ? (
+                        <>
+                          <strong className="text-foreground">Envío gratis</strong> en Partido de Quilmes
+                          {zone1.minOrderAmount && zone1.minOrderAmount > 0
+                            ? ` (desde $${formatPrice(zone1.minOrderAmount, language)})`
+                            : ''}.
+                        </>
+                      )
+                      : `Partido de Quilmes desde $${formatPrice(zone1.basePrice, language)}.`}
+                  </p>
+                )}
+                {zone2 && zone2.freeShippingMinAmount !== null && zone2.freeShippingMinAmount > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    GBA cercano: gratis desde{' '}
+                    <strong className="text-foreground">
+                      ${formatPrice(zone2.freeShippingMinAmount, language)}
+                    </strong>.
+                  </p>
+                )}
+                <p className="text-sm text-muted-foreground">
+                  Envíos embalados a todo el país por flete o correo.
+                </p>
+                <Button variant="link" asChild className="p-0 h-auto text-sm text-primary">
+                  <Link href="/#shipping-zones">{t('View_All_Shipping_Zones')}</Link>
+                </Button>
             </div>
             <div className="flex-1 md:text-center flex flex-col items-center gap-1">
                 <h4 className="font-semibold mb-1">{t('Legal')}</h4>

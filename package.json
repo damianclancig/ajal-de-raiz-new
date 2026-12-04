@@ -3,7 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "license": "Apache-2.0",
+  "packageManager": "pnpm@11.9.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=11.0.0"
+  },
   "scripts": {
+    "preinstall": "node -e \"if(!/pnpm/.test(process.env.npm_execpath||'')){console.error('Este proyecto usa pnpm. Ejecuta: pnpm install');process.exit(1)}\"",
     "dev": "next dev --turbopack -p 9002",
     "build": "tsc --noEmit && next build",
     "start": "next start",
@@ -43,7 +49,6 @@
     "date-fns": "^3.6.0",
     "dotenv": "^16.5.0",
     "embla-carousel-react": "^8.6.0",
-    "firebase": "^11.9.1",
     "form-data": "^4.0.0",
     "lucide-react": "^0.475.0",
     "mercadopago": "^2.0.9",
@@ -78,10 +83,5 @@
     "tailwindcss": "^3.4.1",
     "tsx": "^4.16.2",
     "typescript": "^5"
-  },
-  "overrides": {
-    "react": "$react",
-    "react-dom": "$react-dom"
-  },
-  "packageManager": "pnpm@11.9.0"
+  }
 }

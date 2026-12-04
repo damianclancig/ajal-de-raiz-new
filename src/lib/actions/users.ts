@@ -20,9 +20,18 @@ import { revalidatePath } from 'next/cache';
 import { ObjectId } from 'mongodb';
 import { redirect } from 'next/navigation';
 import { getDb } from '@/lib/product-service'; // Using shared getDb
+import { auth } from '@/auth';
 import type { ActionResponse, Address } from '@/lib/types';
 
+async function isAdminSession(): Promise<boolean> {
+    const session = await auth();
+    return Boolean(session?.user?.isAdmin);
+}
+
 export async function updateUser(userId: string, formData: FormData): Promise<ActionResponse> {
+    if (!(await isAdminSession())) {
+        return { success: false, message: 'No autorizado.' };
+    }
     try {
         if (!ObjectId.isValid(userId)) {
             return { success: false, message: 'Invalid user ID.' };
@@ -36,13 +45,16 @@ export async function updateUser(userId: string, formData: FormData): Promise<Ac
         }
 
         const address: Address = {
-            street: formData.get('street') as string,
-            number: formData.get('number') as string,
-            city: formData.get('city') as string,
-            province: formData.get('province') as string,
-            country: formData.get('country') as string,
-            zipCode: formData.get('zipCode') as string,
-            instructions: formData.get('instructions') as string,
+            street: ((formData.get('street') as string) || '').trim(),
+            number: ((formData.get('number') as string) || '').trim(),
+            floorOrApt: ((formData.get('floorOrApt') as string) || '').trim(),
+            betweenStreets: ((formData.get('betweenStreets') as string) || '').trim(),
+            neighborhood: ((formData.get('neighborhood') as string) || '').trim(),
+            city: ((formData.get('city') as string) || '').trim(),
+            province: ((formData.get('province') as string) || '').trim(),
+            country: ((formData.get('country') as string) || 'Argentina').trim() || 'Argentina',
+            zipCode: ((formData.get('zipCode') as string) || '').trim(),
+            instructions: ((formData.get('instructions') as string) || '').trim(),
         };
 
         const updateData = {
@@ -74,6 +86,9 @@ export async function updateUser(userId: string, formData: FormData): Promise<Ac
 }
 
 export async function deleteUser(userId: string): Promise<ActionResponse> {
+    if (!(await isAdminSession())) {
+        return { success: false, message: 'No autorizado.' };
+    }
     try {
         if (!ObjectId.isValid(userId)) {
             return { success: false, message: 'Invalid user ID.' };

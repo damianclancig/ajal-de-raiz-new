@@ -134,16 +134,18 @@ function PaymentDetails({ details }: { details: MercadoPagoPaymentDetails }) {
     )
 }
 
-async function OrdersContent({ searchParams }: { searchParams: { status?: string } }) {
-    const orders = await getMyOrders();
-    const lang = await getLanguage();
+async function OrdersContent({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+    const [orders, lang, resolvedSearchParams] = await Promise.all([
+        getMyOrders(),
+        getLanguage(),
+        searchParams,
+    ]);
     const t = (key: keyof typeof translations) => translations[key][lang] || key;
 
     return (
         <div className="container py-8 md:py-12">
             <h1 className="font-headline text-4xl font-bold mb-8">{t('My_Orders')}</h1>
-
-            <StatusAlert status={searchParams.status} />
+            <StatusAlert status={resolvedSearchParams.status} />
 
             {orders.length === 0 ? (
                 <div className="text-center py-16">
@@ -280,6 +282,40 @@ async function OrdersContent({ searchParams }: { searchParams: { status?: string
                                         </TableBody>
                                     </Table>
 
+                                    <div className="mt-4 rounded-md bg-muted/40 p-4 text-sm space-y-1.5">
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">{t('Subtotal')}</span>
+                                            <span>${formatPrice(order.subtotal ?? order.totalPrice, lang)}</span>
+                                        </div>
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">
+                                                {order.deliveryMethod === 'pickup'
+                                                    ? (order.shippingZoneName || t('Pickup'))
+                                                    : `${t('Shipping')}${order.shippingZoneName ? ` (${order.shippingZoneName})` : ''}`}
+                                            </span>
+                                            <span>
+                                                {(order.shippingCost ?? 0) === 0
+                                                    ? t('Free')
+                                                    : `$${formatPrice(order.shippingCost, lang)}`}
+                                            </span>
+                                        </div>
+                                        <div className="flex justify-between font-bold text-base border-t pt-2">
+                                            <span>{t('Total')}</span>
+                                            <span>${formatPrice(order.totalPrice, lang)}</span>
+                                        </div>
+                                        {order.deliveryMethod !== 'pickup' && order.shippingAddress && (
+                                            <p className="text-xs text-muted-foreground pt-1">
+                                                <strong>{t('Shipping_Address')}:</strong>{' '}
+                                                {order.shippingAddress.street} {order.shippingAddress.number}
+                                                {order.shippingAddress.floorOrApt ? ` (${order.shippingAddress.floorOrApt})` : ''}
+                                                {order.shippingAddress.neighborhood ? `, ${order.shippingAddress.neighborhood}` : ''}
+                                                {order.shippingAddress.city ? `, ${order.shippingAddress.city}` : ''}
+                                                {order.shippingAddress.province ? `, ${order.shippingAddress.province}` : ''}
+                                                {order.shippingAddress.zipCode ? ` (CP ${order.shippingAddress.zipCode})` : ''}
+                                            </p>
+                                        )}
+                                    </div>
+
                                     {order.status === 'Pendiente de Pago' && (
                                         <div className="mt-6 flex flex-col md:flex-row items-center justify-between gap-4 border-t pt-6">
                                             <div className='flex flex-col md:flex-row items-center gap-4'>
@@ -303,8 +339,7 @@ async function OrdersContent({ searchParams }: { searchParams: { status?: string
     );
 }
 
-export default async function OrdersPage(props: { searchParams: Promise<{ status?: string }> }) {
-    const searchParams = await props.searchParams;
+export default function OrdersPage({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
     return (
         <Suspense fallback={<div>Loading orders...</div>}>
             <OrdersContent searchParams={searchParams} />
