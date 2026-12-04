@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 
 import { getOrderById } from '@/lib/order-service';
@@ -6,12 +22,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { translations } from '@/lib/translations';
 import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import OrderStatusForm from './_components/order-status-form';
 import Link from 'next/link';
-import { formatDate, formatPrice, getStatusVariant } from '@/lib/utils';
+import { NO_IMAGE_URL, formatDate, formatPrice } from '@/lib/utils';
 import { getLanguage } from '@/lib/utils-server';
 import { Separator } from '@/components/ui/separator';
+import { Badge } from '@/components/ui/badge';
 import { MapPin, Truck } from 'lucide-react';
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -21,14 +38,14 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
     if (!order) {
         notFound();
     }
-    
+
     const lang = await getLanguage();
     const t = (key: keyof typeof translations) => translations[key][lang] || key;
-    
+
     return (
         <div className="space-y-6 px-4">
             <h1 className="font-headline text-4xl font-bold">Detalle de la Orden</h1>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className="md:col-span-2 space-y-6">
                     {order.receiptUrl && (
@@ -51,7 +68,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                             <CardTitle>Productos</CardTitle>
                         </CardHeader>
                         <CardContent>
-                             <Table>
+                            <Table>
                                 <TableHeader>
                                     <TableRow>
                                         <TableHead className="w-[80px] hidden md:table-cell">Imagen</TableHead>
@@ -82,23 +99,23 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                         </CardContent>
                     </Card>
                 </div>
-                 <div className="space-y-6">
+                <div className="space-y-6">
                     <Card>
                         <CardHeader>
-                           <CardTitle>Resumen del Pedido</CardTitle>
+                            <CardTitle>Resumen del Pedido</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">ID Pedido</span>
                                 <span className="font-mono text-sm">{order.id.substring(0, 8)}...</span>
                             </div>
-                             <div className="flex justify-between">
+                            <div className="flex justify-between">
                                 <span className="text-muted-foreground">Fecha</span>
                                 <span>{formatDate(order.createdAt, lang)}</span>
                             </div>
                             <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Estado</span>
-                                <Badge variant={getStatusVariant(order.status)}>{t(order.status as keyof typeof translations)}</Badge>
+                                <StatusBadge status={order.status} label={t(order.status as any)} className="text-sm px-3 py-1" />
                             </div>
                             <div className="flex justify-between items-center">
                                 <span className="text-muted-foreground">Método de Pago</span>
@@ -146,7 +163,6 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                             </div>
                         </CardContent>
                     </Card>
-
                     {order.deliveryMethod !== 'pickup' && order.shippingAddress && (
                         <Card>
                             <CardHeader>
@@ -180,10 +196,10 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                             </CardContent>
                         </Card>
                     )}
-                     <Card>
+                    <Card>
                         <CardHeader>
-                           <CardTitle>Actualizar Estado</CardTitle>
-                           <CardDescription>Modifica el estado actual del pedido.</CardDescription>
+                            <CardTitle>Actualizar Estado</CardTitle>
+                            <CardDescription>Modifica el estado actual del pedido.</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <OrderStatusForm order={order} />

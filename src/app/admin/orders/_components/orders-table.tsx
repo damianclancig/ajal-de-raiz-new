@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 
 'use client';
@@ -13,7 +29,8 @@ import Link from 'next/link';
 import { translations } from '@/lib/translations';
 import { useState, useEffect } from 'react';
 import { cn } from '@/lib/utils';
-import { formatDate, formatPrice, getStatusVariant } from '@/lib/utils';
+import { formatDate, formatPrice } from '@/lib/utils';
+import { StatusBadge } from '@/components/ui/status-badge';
 
 
 interface OrdersTableProps {
@@ -27,7 +44,7 @@ export default function OrdersTable({ orders }: OrdersTableProps) {
     useEffect(() => {
         setIsClient(true);
     }, []);
-    
+
     return (
         <Card>
             <CardContent className="p-0">
@@ -70,9 +87,7 @@ export default function OrdersTable({ orders }: OrdersTableProps) {
                                     <div className="flex justify-between items-center">
                                         <div>
                                             <div className="md:hidden text-xs text-muted-foreground mb-1">Estado</div>
-                                            <Badge variant={getStatusVariant(order.status)}>
-                                                {t(order.status as keyof typeof translations)}
-                                            </Badge>
+                                            <StatusBadge status={order.status} label={t(order.status as any)} />
                                         </div>
                                         <div className="text-right font-bold md:hidden">
                                             <div className="text-xs text-muted-foreground font-normal mb-1">Total</div>

@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 "use client";
 
@@ -33,7 +49,7 @@ export default function ContactSection() {
       toast({
         variant: "destructive",
         title: t("Error_Title"),
-        description: "Por favor, ingresa un correo electrónico.",
+        description: t('Please_enter_email'),
       });
       return;
     }
@@ -42,8 +58,8 @@ export default function ContactSection() {
     if (!recaptchaToken) {
         toast({
             variant: "destructive",
-            title: "Verificación requerida",
-            description: "Por favor, completa el reCAPTCHA.",
+            title: t('Verification_Required'),
+            description: t('Please_complete_recaptcha'),
         });
         return;
     }
@@ -53,8 +69,8 @@ export default function ContactSection() {
       const result = await handleContactForm(formData);
       if (result.success) {
         toast({
-          title: "¡Gracias!",
-          description: "Hemos recibido tu solicitud. Nos pondremos en contacto pronto.",
+          title: t('Thank_You'),
+          description: t('Contact_Success_Desc'),
         });
         formRef.current?.reset();
         recaptchaRef.current?.reset();

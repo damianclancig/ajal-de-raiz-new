@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 "use client";
 
@@ -8,6 +24,8 @@ import { useToast } from '@/hooks/use-toast';
 import { X, UploadCloud, Image as ImageIcon, Loader2, Video } from 'lucide-react';
 import NextImage from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
+import imageCompression from 'browser-image-compression';
+import { logError } from '@/lib/log-service';
 
 const MAX_MEDIA = 5;
 const UPLOAD_FOLDER = 'ajal-de-raiz/Productos';
@@ -46,8 +64,29 @@ export default function MultiMediaUploader({ name, defaultValues = [] }: MultiMe
 
     const uploadedUrls: string[] = [];
 
-    for (const file of Array.from(files)) {
+    for (const originalFile of Array.from(files)) {
       try {
+        let fileToUpload = originalFile;
+        // Comprimir la imagen antes de subirla
+        if (originalFile.type.startsWith('image/')) {
+          const options = {
+            maxSizeMB: 1,
+            maxWidthOrHeight: 1920,
+            useWebWorker: true,
+            fileType: 'image/webp' as string,
+          };
+          try {
+            const compressedFile = await imageCompression(originalFile, options);
+            const initialName = originalFile.name.replace(/\.[^/.]+$/, "");
+            fileToUpload = new File([compressedFile], `${initialName}.webp`, {
+              type: 'image/webp',
+            });
+          } catch (error) {
+            console.error('Error al comprimir la imagen:', error);
+            // Si falla la compresión, fileToUpload se mantiene como el original
+          }
+        }
+
         const resSign = await fetch('/api/sign-cloudinary-params', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -61,7 +100,7 @@ export default function MultiMediaUploader({ name, defaultValues = [] }: MultiMe
         const { signature, timestamp } = await resSign.json();
 
         const formData = new FormData();
-        formData.append('file', file);
+        formData.append('file', fileToUpload);
         formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
         formData.append('signature', signature);
         formData.append('timestamp', timestamp);
@@ -77,7 +116,7 @@ export default function MultiMediaUploader({ name, defaultValues = [] }: MultiMe
         
         if (!res.ok) {
           const errorData = await res.json();
-          throw new Error(errorData.error.message || `Fallo al subir ${file.name}`);
+          throw new Error(errorData.error.message || `Fallo al subir ${originalFile.name}`);
         }
         
         const data = await res.json();
@@ -85,11 +124,18 @@ export default function MultiMediaUploader({ name, defaultValues = [] }: MultiMe
 
       } catch (err: any) {
           console.error("Media upload error:", err);
+          
+          await logError({
+            path: window.location.pathname,
+            functionName: 'MultiMediaUploader.handleFileChange',
+            errorMessage: err.message || 'Media upload error',
+            stackTrace: err.stack,
+            metadata: { fileName: originalFile.name, fileType: originalFile.type }
+          }).catch(console.error);
+
           let description = t('Upload_Error_Desc');
           if (err?.message?.includes('File size too large')) {
-            description = `${t('Upload_Error_File_Too_Large_Desc')} (${file.name})`;
-          } else {
-            description = err.message;
+            description = `${t('Upload_Error_File_Too_Large_Desc')} (${originalFile.name})`;
           }
 
           toast({

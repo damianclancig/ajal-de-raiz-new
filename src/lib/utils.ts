@@ -1,10 +1,24 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import type { OrderStatus } from "./types";
-import type { BadgeProps } from "@/components/ui/badge";
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+    return twMerge(clsx(inputs))
 }
 
 export const NO_IMAGE_URL = 'https://res.cloudinary.com/dqh1coa3c/image/upload/v1754481735/ajal-de-raiz/no-image_iz3ekz.png';
@@ -31,15 +45,4 @@ export const formatDate = (dateString: string, lang: Language = 'es') => {
     });
 };
 
-export const getStatusVariant = (status: OrderStatus): BadgeProps['variant'] => {
-    switch (status) {
-        case 'Pendiente': return 'secondary';
-        case 'Pendiente de Pago': return 'destructive';
-        case 'Pendiente de Confirmación': return 'default';
-        case 'Confirmado': return 'default';
-        case 'Enviado': return 'default';
-        case 'Entregado': return 'secondary';
-        case 'Cancelado': return 'outline';
-        default: return 'outline';
-    }
-}
+

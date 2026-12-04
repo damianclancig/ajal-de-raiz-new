@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 'use client';
 
 import React, { useEffect, useState, useTransition } from 'react';
@@ -96,13 +112,13 @@ export default function UserForm({ user }: UserFormProps) {
                 <Input id="name" name="name" defaultValue={user.name} required disabled={isPending} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">Teléfono / WhatsApp</Label>
+                <Label htmlFor="phone">{t('Phone_Number')}</Label>
                 <Input
                   id="phone"
                   name="phone"
                   defaultValue={user.phone}
                   disabled={isPending}
-                  placeholder="Ej: 541122334455"
+                  placeholder={t('Phone_Placeholder')}
                 />
               </div>
               <div className="flex items-center gap-4 pt-2">
@@ -117,7 +133,7 @@ export default function UserForm({ user }: UserFormProps) {
             </div>
 
             <div className="space-y-4">
-              <h3 className="text-base font-medium">Dirección de Envío</h3>
+              <h3 className="text-base font-medium">{t('Shipping_Address')}</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label>País</Label>
@@ -129,11 +145,11 @@ export default function UserForm({ user }: UserFormProps) {
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="zipCode">Código Postal</Label>
+                  <Label htmlFor="zipCode">{t('Zip_Code')}</Label>
                   <Input
                     id="zipCode"
                     name="zipCode"
-                    placeholder="Ej: 1876"
+                    placeholder={t('Zip_Code_Placeholder')}
                     defaultValue={user.address?.zipCode}
                     disabled={isPending}
                   />
@@ -142,7 +158,7 @@ export default function UserForm({ user }: UserFormProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <Label>Provincia</Label>
+                  <Label>{t('Province')}</Label>
                   <SearchableCombobox
                     value={province}
                     onChange={(val) => {
@@ -155,7 +171,7 @@ export default function UserForm({ user }: UserFormProps) {
                       }
                     }}
                     options={PROVINCE_NAMES}
-                    placeholder="Seleccioná provincia"
+                    placeholder={t('Province_Placeholder')}
                     disabled={isPending}
                   />
                 </div>
@@ -172,13 +188,13 @@ export default function UserForm({ user }: UserFormProps) {
                   </div>
                 ) : (
                   <div className="space-y-1.5">
-                    <Label>Ciudad / Localidad</Label>
+                    <Label>{t('City')}</Label>
                     <SearchableCombobox
                       value={city}
                       onChange={setCity}
                       options={localities}
                       allowCustomValue={true}
-                      placeholder="Seleccioná o escribí ciudad"
+                      placeholder={t('City_Placeholder')}
                       disabled={isPending || !province}
                     />
                   </div>
@@ -200,21 +216,21 @@ export default function UserForm({ user }: UserFormProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-6 gap-4">
                 <div className="sm:col-span-3 space-y-1.5">
-                  <Label htmlFor="street">Calle</Label>
+                  <Label htmlFor="street">{t('Street')}</Label>
                   <Input
                     id="street"
                     name="street"
-                    placeholder="Ej: 9 de Julio"
+                    placeholder={t('Street_Placeholder')}
                     defaultValue={user.address?.street}
                     disabled={isPending}
                   />
                 </div>
                 <div className="sm:col-span-1 space-y-1.5">
-                  <Label htmlFor="number">Altura</Label>
+                  <Label htmlFor="number">{t('Number')}</Label>
                   <Input
                     id="number"
                     name="number"
-                    placeholder="Ej: 150"
+                    placeholder={t('Number_Placeholder')}
                     defaultValue={user.address?.number}
                     disabled={isPending}
                   />
@@ -243,11 +259,11 @@ export default function UserForm({ user }: UserFormProps) {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="instructions">Indicaciones Adicionales</Label>
+                <Label htmlFor="instructions">{t('Additional_Instructions')}</Label>
                 <Textarea
                   id="instructions"
                   name="instructions"
-                  placeholder="Ej: Tocar timbre, departamento 3B."
+                  placeholder={t('Placeholder_Instructions')}
                   defaultValue={user.address?.instructions}
                   disabled={isPending}
                 />

@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 "use client";
 
@@ -25,7 +41,6 @@ interface FooterProps {
 
 export default function Footer({ shippingSummary }: FooterProps) {
   const { t, language } = useLanguage();
-  const currentYear = new Date().getFullYear();
   const instagramUsername = process.env.NEXT_PUBLIC_INSTAGRAM_USERNAME || 'viveroajalderaiz';
   const whatsappNumber = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '5491168793296';
   const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || 'viveroajalderaiz@gmail.com';
@@ -150,10 +165,13 @@ export default function Footer({ shippingSummary }: FooterProps) {
                   <Link href="/#shipping-zones">{t('View_All_Shipping_Zones')}</Link>
                 </Button>
             </div>
-            <div className="flex-1 md:text-right lg:text-center">
+            <div className="flex-1 md:text-center flex flex-col items-center gap-1">
                 <h4 className="font-semibold mb-1">{t('Legal')}</h4>
                 <Button variant="link" asChild className="p-0 h-auto text-sm text-muted-foreground">
                     <Link href="/terms">{t('Terms_and_Conditions')}</Link>
+                </Button>
+                <Button variant="link" asChild className="p-0 h-auto text-sm text-muted-foreground">
+                    <Link href="/privacy">{t('Privacy_Policy')}</Link>
                 </Button>
             </div>
              <div className="flex-1 md:text-right">
@@ -163,7 +181,10 @@ export default function Footer({ shippingSummary }: FooterProps) {
         </div>
 
         <div className="mt-8 border-t pt-6 text-center text-sm text-muted-foreground">
-          <p>&copy; {currentYear} Ajal de Raiz. {t('All_rights_reserved')}</p>
+          <p>
+            <span className="block md:inline">&copy; 2026 Clancig FullstackWeb.</span>{" "}
+            <span className="block md:inline">Distribuido bajo Licencia Apache 2.0.</span>
+          </p>
           <p className="text-xs mt-2">
             {t('Web_design_and_development_by')}{' '}
             <a

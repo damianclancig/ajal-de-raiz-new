@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 
 import './globals.css';
@@ -5,6 +21,27 @@ import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/providers/providers';
 import { Analytics } from '@vercel/analytics/react';
 import { getPublicShippingSummary } from '@/lib/shipping-service';
+import { PT_Sans, Belleza, Cormorant_Garamond } from 'next/font/google';
+
+const ptSans = PT_Sans({ 
+  subsets: ['latin'], 
+  weight: ['400', '700'], 
+  style: ['normal', 'italic'],
+  variable: '--font-pt-sans',
+});
+
+const belleza = Belleza({ 
+  subsets: ['latin'], 
+  weight: ['400'], 
+  variable: '--font-belleza',
+});
+
+const cormorantGaramond = Cormorant_Garamond({ 
+  subsets: ['latin'], 
+  weight: ['400', '700'], 
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ajalderaiz.com.ar'),
@@ -64,12 +101,7 @@ export default async function RootLayout({
   
   return (
     <html lang="es" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Belleza&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
+      <body className={`font-body antialiased ${ptSans.variable} ${belleza.variable} ${cormorantGaramond.variable}`}>
         <Providers shippingSummary={shippingSummary}>
            {children}
         </Providers>

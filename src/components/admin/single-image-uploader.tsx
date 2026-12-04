@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 "use client";
 
@@ -8,6 +24,8 @@ import { useToast } from '@/hooks/use-toast';
 import { X, UploadCloud, Image as ImageIcon, Loader2 } from 'lucide-react';
 import NextImage from 'next/image';
 import { useLanguage } from '@/hooks/use-language';
+import imageCompression from 'browser-image-compression';
+import { logError } from '@/lib/log-service';
 
 interface SingleImageUploaderProps {
   name: string;
@@ -22,8 +40,8 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
   const { t } = useLanguage();
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const originalFile = e.target.files?.[0];
+    if (!originalFile) return;
 
     setLoading(true);
     toast({
@@ -32,6 +50,25 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
     });
 
     try {
+      let fileToUpload = originalFile;
+      if (originalFile.type.startsWith('image/')) {
+        const options = {
+          maxSizeMB: 1,
+          maxWidthOrHeight: 1920,
+          useWebWorker: true,
+          fileType: 'image/webp' as string,
+        };
+        try {
+          const compressedFile = await imageCompression(originalFile, options);
+          const initialName = originalFile.name.replace(/\.[^/.]+$/, "");
+          fileToUpload = new File([compressedFile], `${initialName}.webp`, {
+            type: 'image/webp',
+          });
+        } catch (error) {
+          console.error('Error al comprimir la imagen:', error);
+        }
+      }
+
       const resSign = await fetch('/api/sign-cloudinary-params', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -42,7 +79,7 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
       
       const { signature, timestamp } = await resSign.json();
       const formData = new FormData();
-      formData.append('file', file);
+      formData.append('file', fileToUpload);
       formData.append('api_key', process.env.NEXT_PUBLIC_CLOUDINARY_API_KEY!);
       formData.append('signature', signature);
       formData.append('timestamp', timestamp);
@@ -64,7 +101,26 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
         description: t('Image_upload_success_desc'),
       });
     } catch (err: any) {
-      toast({ variant: 'destructive', title: t('Upload_Error_Title'), description: err.message });
+      console.error("Single image upload error:", err);
+      
+      await logError({
+        path: window.location.pathname,
+        functionName: 'SingleImageUploader.handleFileChange',
+        errorMessage: err.message || 'Single image upload error',
+        stackTrace: err.stack,
+        metadata: { folder, fileName: originalFile.name, fileType: originalFile.type }
+      }).catch(console.error);
+
+      let description = t('Upload_Error_Desc');
+      if (err?.message?.includes('File size too large')) {
+        description = `${t('Upload_Error_File_Too_Large_Desc')} (${originalFile.name})`;
+      }
+
+      toast({ 
+        variant: 'destructive', 
+        title: t('Upload_Error_Title'), 
+        description: description 
+      });
     } finally {
       setLoading(false);
       e.target.value = '';
@@ -84,7 +140,7 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
           <>
             <NextImage
               src={imageUrl.replace(/\.heic$/i, '.png')}
-              alt="Vista previa de la imagen"
+              alt={t('Image_Preview')}
               fill
               style={{ objectFit: 'contain' }}
               className="p-2"
@@ -99,7 +155,7 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
                 disabled={loading}
               >
                 <X className="h-4 w-4" />
-                <span className="sr-only">Eliminar imagen</span>
+                <span className="sr-only">{t('Delete_Image')}</span>
               </Button>
             </div>
           </>
@@ -107,7 +163,7 @@ export default function SingleImageUploader({ name, defaultValue = '', folder }:
           loading ? (
             <div className="flex flex-col items-center gap-2 text-center">
                 <Loader2 className="h-8 w-8 animate-spin" />
-                <p className="text-sm">Subiendo...</p>
+                <p className="text-sm">{t('Uploading_Dots')}</p>
             </div>
           ) : (
             <div className="text-center p-4">

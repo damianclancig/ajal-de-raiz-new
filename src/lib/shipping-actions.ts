@@ -11,7 +11,7 @@ import {
   getShippingZones,
   normalizeArgentinePostalCode,
 } from '@/lib/shipping-service';
-import { getPopulatedCart } from '@/lib/actions';
+import { getPopulatedCart } from '@/lib/actions/cart';
 import type {
   DeliveryMethod,
   OverweightPolicy,

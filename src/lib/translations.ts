@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 export const translations = {
   // Header
@@ -89,6 +105,7 @@ export const translations = {
   'Saturdays': { en: 'Saturdays from 09:00hs to 13:00hs', es: 'Sábados de 09:00hs a 13:00hs', pt: 'Sábados das 09:00h às 13:00h' },
   'Legal': { en: 'Legal', es: 'Legal', pt: 'Legal' },
   'Terms_and_Conditions': { en: 'Terms and Conditions', es: 'Términos y Condiciones', pt: 'Termos e Condições' },
+  'Privacy_Policy': { en: 'Privacy Policy', es: 'Política de Privacidad', pt: 'Política de Privacidade' },
   'Location': { en: 'Location', es: 'Lugar', pt: 'Localização' },
 
   // Products Page
@@ -112,6 +129,11 @@ export const translations = {
   'Filters_and_View_Options': { en: 'Filters and View Options', es: 'Filtros y Opciones de Vista', pt: 'Filtros e Opções de Visualização' },
   'End_of_results': { en: 'End of results.', es: 'Fin de los resultados.', pt: 'Fim dos resultados.' },
   'No_products_found_with_filters': { en: 'No products were found with those filters.', es: 'No se encontraron productos con esos filtros.', pt: 'Nenhum produto foi encontrado com esses filtros.' },
+  'Please_enter_email': { en: 'Please enter an email address.', es: 'Por favor, ingresa un correo electrónico.', pt: 'Por favor, insira um endereço de e-mail.' },
+  'Verification_Required': { en: 'Verification Required', es: 'Verificación Requerida', pt: 'Verificação Necessária' },
+  'Please_complete_recaptcha': { en: 'Please complete the reCAPTCHA.', es: 'Por favor, completa el reCAPTCHA.', pt: 'Por favor, complete o reCAPTCHA.' },
+  'Thank_You': { en: 'Thank You!', es: '¡Gracias!', pt: 'Obrigado!' },
+  'Contact_Success_Desc': { en: 'We have received your request. We will contact you soon.', es: 'Hemos recibido tu solicitud. Nos pondremos en contacto pronto.', pt: 'Recebemos sua solicitação. Entraremos em contato em breve.' },
 
   // Login / Auth Flow
   'Welcome_Back': { en: 'Welcome Back', es: 'Bienvenido de Nuevo', pt: 'Bem-vindo de Volta' },
@@ -127,6 +149,13 @@ export const translations = {
   'Password_one_number': { en: 'Password must contain at least one number.', es: 'La contraseña debe contener al menos un número.', pt: 'A senha deve conter pelo menos um número.' },
   'Password_one_special_char': { en: 'Password must contain at least one special character.', es: 'La contraseña debe contener al menos un carácter especial.', pt: 'A senha deve conter pelo menos um caractere especial.' },
   'Confirm_Password': { en: 'Confirm Password', es: 'Confirmar Contraseña', pt: 'Confirmar Senha' },
+  'Show_Password': { en: 'Show Password', es: 'Mostrar Contraseña', pt: 'Mostrar Senha' },
+  'Hide_Password': { en: 'Hide Password', es: 'Ocultar Contraseña', pt: 'Ocultar Senha' },
+  'Weak': { en: 'Weak', es: 'Débil', pt: 'Fraca' },
+  'Medium': { en: 'Medium', es: 'Media', pt: 'Média' },
+  'Strong': { en: 'Strong', es: 'Fuerte', pt: 'Forte' },
+  'Very_Strong': { en: 'Very Strong', es: 'Muy Fuerte', pt: 'Muito Forte' },
+  'Password_Ready_Secure': { en: 'Ready! Your password is secure.', es: '¡Listo! Tu contraseña es segura.', pt: 'Pronto! Sua senha é segura.' },
   'Login': { en: 'Login', es: 'Iniciar Sesión', pt: 'Entrar' },
   'Logout': { en: 'Logout', es: 'Cerrar Sesión', pt: 'Sair' },
   'Placeholder_Email': { en: 'you@example.com', es: 'tu@ejemplo.com', pt: 'voce@exemplo.com' },
@@ -157,6 +186,39 @@ export const translations = {
   'New_Password_Success_Desc': { en: 'Your password has been updated successfully. You can now log in.', es: 'Tu contraseña ha sido actualizada. Ya puedes iniciar sesión.', pt: 'Sua senha foi atualizada. Você já pode fazer login.' },
   'Login_to_Buy': { en: 'Login to Buy', es: 'Inicia Sesión para Comprar', pt: 'Faça Login para Comprar' },
   'Passwords_do_not_match': { en: 'Passwords do not match.', es: 'Las contraseñas no coinciden.', pt: 'As senhas não correspondem.' },
+  'Profile_Picture': { en: 'Profile Picture', es: 'Foto de Perfil', pt: 'Foto de Perfil' },
+  'Change_Photo': { en: 'Change Photo', es: 'Cambiar Foto', pt: 'Mudar Foto' },
+  'Remove_Photo': { en: 'Remove Photo', es: 'Eliminar Foto', pt: 'Remover Foto' },
+  'Uploading_Profile_Image': { en: 'Uploading profile image...', es: 'Subiendo imagen de perfil...', pt: 'Enviando imagem de perfil...' },
+  'Profile_Image_Updated': { en: 'Profile image updated.', es: 'La imagen de perfil ha sido actualizada.', pt: 'A imagem de perfil foi atualizada.' },
+  'Profile_Updated': { en: 'Profile Updated', es: 'Perfil Actualizado', pt: 'Perfil Atualizado' },
+  'Profile_Save_Success': { en: 'Your information has been saved successfully.', es: 'Tu información ha sido guardada correctamente.', pt: 'Suas informações foram salvas com sucesso.' },
+  'Complete_your_profile': { en: 'Complete your profile', es: 'Completa tu perfil', pt: 'Complete seu perfil' },
+  'Shipping_Address_Optional': { en: 'Shipping Address (Optional)', es: 'Dirección de Envío (Opcional)', pt: 'Endereço de Envio (Opcional)' },
+  'Shipping_Address': { en: 'Shipping Address', es: 'Dirección de Envío', pt: 'Endereço de Envio' },
+  'Street': { en: 'Street', es: 'Calle', pt: 'Rua' },
+  'Street_Placeholder': { en: 'e.g. Evergreen Terrace', es: 'Ej: Av. Siempreviva', pt: 'Ex: Av. Paulista' },
+  'Number': { en: 'Number', es: 'Número', pt: 'Número' },
+  'Number_Placeholder': { en: 'e.g. 742', es: 'Ej: 742', pt: 'Ex: 100' },
+  'City': { en: 'City', es: 'Ciudad', pt: 'Cidade' },
+  'City_Placeholder': { en: 'e.g. Springfield', es: 'Ej: Springfield', pt: 'Ex: São Paulo' },
+  'Province': { en: 'Province', es: 'Provincia', pt: 'Província' },
+  'Province_Placeholder': { en: 'e.g. Buenos Aires', es: 'Ej: Buenos Aires', pt: 'Ex: São Paulo' },
+  'Zip_Code': { en: 'Zip Code', es: 'Código Postal', pt: 'CEP' },
+  'Zip_Code_Placeholder': { en: 'e.g. 1605', es: 'Ej: 1605', pt: 'Ex: 01310-100' },
+  'Country': { en: 'Country', es: 'País', pt: 'País' },
+  'No_address_registered': { en: 'No address registered.', es: 'No hay dirección registrada.', pt: 'Nenhum endereço registrado.' },
+  'Additional_Instructions': { en: 'Additional Instructions', es: 'Indicaciones Adicionales', pt: 'Instruções Adicionais' },
+  'Placeholder_Instructions': { en: 'e.g. Ring the bell, apartment 3B. Watch out for the dog.', es: 'Ej: Tocar timbre, departamento 3B. Cuidado con el perro.', pt: 'Ex: Toque a campainha, apartamento 3B. Cuidado com o cachorro.' },
+  'Phone_Placeholder': { en: 'e.g. 541122334455', es: 'Ej: 541122334455', pt: 'Ex: 5511999999999' },
+  'Placeholder_Name': { en: 'e.g. John Doe', es: 'Ej: Juan Pérez', pt: 'Ex: João Silva' },
+  'Save_Changes': { en: 'Save Changes', es: 'Guardar Cambios', pt: 'Salvar Alterações' },
+  'Please_wait': { en: 'Please wait...', es: 'Por favor, espera...', pt: 'Por favor, aguarde...' },
+  'Name_Required': { en: 'Name is required', es: 'El nombre es requerido', pt: 'O nome é obrigatório' },
+  'Street_Required': { en: 'Street is required', es: 'La calle es requerida', pt: 'A rua é obrigatória' },
+  'City_Required': { en: 'City is required', es: 'La ciudad es requerida', pt: 'A cidade é obrigatória' },
+  'Province_Required': { en: 'Province is required', es: 'La provincia es requerida', pt: 'A província é obrigatória' },
+  'Phone_Number': { en: 'Phone Number', es: 'Número de Teléfono', pt: 'Número de Telefone' },
 
   // About Us Page
   'About_Title': { en: 'Our Story', es: 'Nuestra Historia', pt: 'Nossa História' },
@@ -192,6 +254,7 @@ export const translations = {
   'Price': { en: 'Price', es: 'Precio', pt: 'Preço' },
   'Actions': { en: 'Actions', es: 'Acciones', pt: 'Ações' },
   'Edit': { en: 'Edit', es: 'Editar', pt: 'Editar' },
+  'View': { en: 'View', es: 'Ver', pt: 'Ver' },
   'Delete': { en: 'Delete', es: 'Eliminar', pt: 'Excluir' },
   'Delete_Permanently': { en: 'Delete Permanently', es: 'Eliminar Permanentemente', pt: 'Excluir Permanentemente' },
   'Deactivate': { en: 'Deactivate', es: 'Desactivar', pt: 'Desativar' },
@@ -214,9 +277,15 @@ export const translations = {
     pt: 'Esta ação definirá o produto como inativo e ele não será visível na loja pública.'
   },
   'This_action_cannot_be_undone_permanently': {
-    en: 'This action is irreversible and will permanently delete the product from the database.',
-    es: 'Esta acción es irreversible y eliminará permanentemente el producto de la base de datos.',
-    pt: 'Esta ação é irreversível e excluirá permanentemente o produto do banco de dados.'
+    en: 'This action is irreversible and will permanently delete this item from the database.',
+    es: 'Esta acción es irreversible y eliminará permanentemente este elemento de la base de datos.',
+    pt: 'Esta ação é irreversível e excluirá permanentemente este item do banco de dados.'
+  },
+  'Delete_Service_Title': { en: 'Delete service?', es: '¿Eliminar servicio?', pt: 'Excluir serviço?' },
+  'Delete_Service_Description': {
+    en: 'Are you sure you want to delete this service?\n"{title}"\nThis action is irreversible and cannot be undone.',
+    es: '¿Estás seguro de que deseas eliminar este servicio?\n"{title}"\nEsta acción es irreversible y no se puede deshacer.',
+    pt: 'Tem certeza de que deseja excluir este serviço?\n"{title}"\nEsta ação é irreversível e não pode ser desfeita.'
   },
   'Name_EN': { en: 'Name (EN)', es: 'Nombre (EN)', pt: 'Nome (EN)' },
   'Desc_EN': { en: 'Desc (EN)', es: 'Desc (EN)', pt: 'Desc (EN)' },
@@ -242,12 +311,42 @@ export const translations = {
   'Delete_Product_Permanently': { en: 'Delete Product Permanently', es: 'Eliminar Producto Permanentemente', pt: 'Excluir Produto Permanentemente' },
   'Delete_Permanently_Warning': { en: 'Once you delete this product, there is no going back. Please be certain.', es: 'Una vez que elimines este producto, no hay vuelta atrás. Por favor, asegúrate.', pt: 'Depois de excluir este produto, não há como voltar atrás. Por favor, tenha certeza.' },
   'Type_DELETE_to_confirm': { en: 'To confirm, type "{word}" in the box below.', es: 'Para confirmar, escribe "{word}" en el campo de abajo.', pt: 'Para confirmar, digite "{word}" na caixa abaixo.' },
+  'DELETE_CONFIRM_WORD': { en: 'DELETE', es: 'ELIMINAR', pt: 'APAGAR' },
+  'Images_and_Videos': { en: 'Images and Videos', es: 'Imágenes y Videos', pt: 'Imagens e Vídeos' },
+  'Old_Price_Optional': { en: 'Old Price (Optional)', es: 'Precio Anterior (Opcional)', pt: 'Preço Anterior (Opcional)' },
+  'Product_Care': { en: 'Product Care', es: 'Cuidados del Producto', pt: 'Cuidados do Produto' },
+  'Use_symbols_for_bullets': { en: 'Use the following symbols for bullets:', es: 'Usa los siguientes símbolos para las viñetas:', pt: 'Use os seguintes símbolos para os marcadores:' },
 
   // Toast Notifications
   'Product_Deactivated_Title': { en: 'Product Deactivated', es: 'Producto Desactivado', pt: 'Produto Desativado' },
   'Product_Deactivated_Desc': { en: 'The product has been set to inactive.', es: 'El producto ha sido marcado como inativo.', pt: 'O produto foi marcado como inativo.' },
   'Product_Deleted_Permanently_Title': { en: 'Product Deleted', es: 'Producto Eliminado', pt: 'Produto Excluído' },
   'Product_Deleted_Permanently_Desc': { en: 'The product has been permanently deleted.', es: 'El producto ha sido eliminado permanentemente.', pt: 'O produto foi excluído permanentemente.' },
+  'Uploading_Dots': { en: 'Uploading...', es: 'Subiendo...', pt: 'Enviando...' },
+  'Image_Preview': { en: 'Image Preview', es: 'Vista previa de la imagen', pt: 'Pré-visualização da Imagem' },
+  'Delete_Image': { en: 'Delete Image', es: 'Eliminar imagen', pt: 'Excluir imagem' },
+  'Title_Required': { en: 'Title is required', es: 'El título es requerido', pt: 'O título é obrigatório' },
+  'Description_Required': { en: 'Description is required', es: 'La descripción es requerida', pt: 'A descrição é obrigatória' },
+  'Price_Required': { en: 'Price is required', es: 'El precio es requerido', pt: 'O preço é obrigatório' },
+  'Service_Updated': { en: 'Service Updated', es: 'Servicio Actualizado', pt: 'Serviço Atualizado' },
+  'Service_Created': { en: 'Service Created', es: 'Servicio Creado', pt: 'Serviço Criado' },
+  'Service_Saved_Success': { en: 'The service has been saved successfully.', es: 'El servicio ha sido guardado exitosamente.', pt: 'O serviço foi salvo com sucesso.' },
+  'Edit_Service': { en: 'Edit Service', es: 'Editar Servicio', pt: 'Editar Serviço' },
+  'Create_New_Service': { en: 'Create New Service', es: 'Crear Nuevo Servicio', pt: 'Criar Novo Serviço' },
+  'Service_Form_Description': { en: 'Complete the details of the service you offer.', es: 'Completa los detalles del servicio que ofreces.', pt: 'Preencha os detalhes do serviço que você oferece.' },
+  'Service_Title': { en: 'Service Title', es: 'Título del Servicio', pt: 'Título do Serviço' },
+  'Ex_Service_Title': { en: 'Ex: Kokedama Maintenance', es: 'Ej: Mantenimiento de Kokedamas', pt: 'Ex: Manutenção de Kokedamas' },
+  'Ex_Service_Price': { en: 'Ex: $25.000 per hour', es: 'Ej: $25.000 por hora', pt: 'Ex: $25.000 por hora' },
+  'Icon': { en: 'Icon', es: 'Icono', pt: 'Ícone' },
+  'Select_an_icon': { en: 'Select an icon', es: 'Selecciona un ícono', pt: 'Selecione um ícone' },
+  'Short_Description': { en: 'Short Description', es: 'Descripción Corta', pt: 'Descrição Curta' },
+  'Short_Description_Placeholder': { en: 'An attractive summary of the service.', es: 'Un resumen atractivo del servicio.', pt: 'Um resumo atraente do serviço.' },
+  'Details_Checklist': { en: 'Details (Checklist)', es: 'Detalles (Checklist)', pt: 'Detalhes (Checklist)' },
+  'Details_Placeholder': { en: 'Write each detail on a new line...', es: 'Escribe cada detalle en una nueva línea...', pt: 'Escreva cada detalhe em uma nova linha...' },
+  'Details_Helper_Text': { en: 'Each line will become an item in the details list.', es: 'Cada línea se convertirá en un ítem de la lista de detalles.', pt: 'Cada linha se tornará um item na lista de detalhes.' },
+  'Additional_Note_Optional': { en: 'Additional Note (Optional)', es: 'Nota Adicional (Opcional)', pt: 'Nota Adicional (Opcional)' },
+  'Ex_Additional_Note': { en: 'Ex: Additional cost for home pickup.', es: 'Ej: Costo adicional por retiro a domicilio.', pt: 'Ex: Custo adicional para retirada em casa.' },
+  'Save_Service': { en: 'Save Service', es: 'Guardar Servicio', pt: 'Salvar Serviço' },
   'Error_Title': { en: 'Error', es: 'Error', pt: 'Erro' },
   'Product_Updated_Title': { en: 'Product Updated', es: 'Producto Actualizado', pt: 'Produto Atualizado' },
   'Product_Created_Title': { en: 'Product Created', es: 'Producto Creado', pt: 'Produto Criado' },
@@ -281,7 +380,7 @@ export const translations = {
   'Slide_Deleted_Title': { en: 'Slide Deleted', es: 'Novedad Eliminada', pt: 'Novidade Excluída' },
   'Slide_Deleted_Desc': { en: 'The slide has been deleted successfully.', es: 'La novedad ha sido eliminada correctamente.', pt: 'A novidade foi excluída com sucesso.' },
   'Slide_Updated_Title': { en: 'Slide Updated', es: 'Novedad Actualizada', pt: 'Novidade Atualizada' },
-  'Slide_Created_Title': { en: 'Slide Created', es: 'Novedad Creada', pt: 'Novidade Criada' },
+  'Slide_Created_Title': { en: 'Slide Created', es: 'Novedad Creada', pt: 'Criar Novidade' },
   'Slide_Saved_Desc': { en: 'The slide has been saved successfully.', es: 'La novedad se ha guardado correctamente.', pt: 'A novidade foi salva com sucesso.' },
 
   // Cart & Payment
@@ -363,11 +462,83 @@ export const translations = {
   'Postal_Code_Mismatch_Desc': { en: 'Update your shipping address postal code so we can confirm the exact shipping rate.', es: 'Actualizá el código postal en tu dirección de envío para confirmar la tarifa exacta.', pt: 'Atualize o CEP no seu endereço de entrega para confirmar a tarifa exata.' },
   'Data_Saved_Title': { en: 'Details saved', es: 'Datos guardados', pt: 'Dados salvos' },
   'Data_Saved_Proceed_Desc': { en: 'You can now proceed to payment.', es: 'Ahora podés proceder al pago.', pt: 'Agora você pode prosseguir para o pagamento.' },
-  'Shipping_Address': { en: 'Shipping Address', es: 'Dirección de envío', pt: 'Endereço de entrega' },
   'Shipping_Zones_Title': { en: 'Shipping Zones & Rates', es: 'Zonas y Costos de Envío', pt: 'Zonas e Tarifas de Envio' },
   'Shipping_Zones_Subtitle': { en: 'Own delivery from Bernal for nearby areas and protected courier shipping nationwide.', es: 'Reparto propio desde Bernal en zonas cercanas y envíos embalados a todo el país.', pt: 'Entrega própria a partir de Bernal para regiões próximas e envio protegido para todo o país.' },
   'View_All_Shipping_Zones': { en: 'View all zones & rates', es: 'Ver todas las zonas y tarifas', pt: 'Ver todas as zonas e tarifas' },
   'Check_Your_Zone_Placeholder': { en: 'Check your postal code (e.g. 1876)', es: 'Consultá tu código postal (ej. 1876)', pt: 'Consulte seu CEP (ex. 1876)' },
-  'Check_Zone': { en: 'Check', es: 'Consultar', pt: 'Consultar' }
+  'Check_Zone': { en: 'Check', es: 'Consultar', pt: 'Consultar' },
 
+  'Is_Admin': { en: 'Is Admin', es: 'Es Administrador', pt: 'É Administrador' },
+  'Edit_User': { en: 'Edit User', es: 'Editar Usuario', pt: 'Editar Usuário' },
+  'Delete_User': { en: 'Delete User', es: 'Eliminar Usuario', pt: 'Excluir Usuário' },
+  'Delete_User_Title': {
+    en: 'Delete user?',
+    es: '¿Eliminar usuario?',
+    pt: 'Excluir usuário?'
+  },
+  'Delete_User_Description': {
+    en: 'Are you sure you want to delete this user?\n"{name}" ({email})\nThis action is irreversible and cannot be undone.',
+    es: '¿Estás seguro de que deseas eliminar este usuario?\n"{name}" ({email})\nEsta acción es irreversible y no se puede deshacer.',
+    pt: 'Tem certeza de que deseja excluir este usuário?\n"{name}" ({email})\nEsta ação é irreversível e não pode ser desfeita.'
+  },
+  'Featured_Products_Unavailable_Title': {
+    en: 'Featured products are currently unavailable',
+    es: 'Productos destacados no disponibles temporalmente',
+    pt: 'Produtos em destaque indisponíveis temporariamente'
+  },
+  'Featured_Products_Unavailable_Desc': {
+    en: 'We are experiencing database connectivity issues. Please try again later to browse our selection.',
+    es: 'Estamos experimentando problemas de conexión con la base de datos. Por favor, intenta de nuevo más tarde para ver nuestra selección.',
+    pt: 'Estamos com problemas de conexão com o banco de dados. Por favor, tente novamente mais tarde para ver nossa seleção.'
+  },
+  'Services_Unavailable_Title': {
+    en: 'Services are currently unavailable',
+    es: 'Servicios no disponibles temporalmente',
+    pt: 'Serviços indisponíveis temporariamente'
+  },
+  'Services_Unavailable_Desc': {
+    en: 'Our catalog of services is offline. Please reach out to us directly through the contact form below.',
+    es: 'Nuestro catálogo de servicios no está disponible. Por favor, contáctanos directamente a través del formulario de contacto de abajo.',
+    pt: 'Nosso catálogo de serviços está offline. Por favor, entre em contato diretamente conosco através do formulário abaixo.'
+  },
+  'Database_Connection_Error': {
+    en: 'Database Connection Error',
+    es: 'Error de Conexión a la Base de Datos',
+    pt: 'Erro de Conexão com o Banco de Dados'
+  },
+  'Database_Connection_Error_Desc': {
+    en: 'The database is currently unreachable. If you are developing locally, your MongoDB Atlas cluster might be paused due to inactivity. Please make sure to resume/wake it up, or check your configuration settings.',
+    es: 'La base de datos no está accesible actualmente. Si estás en desarrollo local, es posible que el clúster de MongoDB Atlas se haya pausado por inactividad. Asegúrate de reanudarlo/activarlo, o revisa tu archivo de configuración.',
+    pt: 'O banco de dados está inacessível no momento. Se você estiver desenvolvendo localmente, seu cluster MongoDB Atlas pode estar pausado devido a inatividade. Certifique-se de retomá-lo/ativá-lo, ou verifique suas configurações.'
+  },
+  'Database_Connection_Error_Prod': {
+    en: 'Service Temporarily Unavailable',
+    es: 'Servicio no Disponible Temporalmente',
+    pt: 'Serviço Temporariamente Indisponível'
+  },
+  'Database_Connection_Error_Desc_Prod': {
+    en: 'We are experiencing technical difficulties connecting to our servers. Please try again in a few minutes.',
+    es: 'Estamos experimentando dificultades técnicas para conectar con nuestros servidores. Por favor, intenta de nuevo en unos minutos.',
+    pt: 'Estamos enfrentando dificuldades técnicas para conectar com nossos servidores. Por favor, tente novamente em alguns minutos.'
+  },
+  'Generic_Error_Title': {
+    en: 'An Unexpected Error Occurred',
+    es: 'Ocurrió un Error Inesperado',
+    pt: 'Ocorreu un Error Inesperado'
+  },
+  'Generic_Error_Desc': {
+    en: 'Something went wrong on our end. Please try again or contact us if the problem persists.',
+    es: 'Algo salió mal de nuestro lado. Por favor, intenta de nuevo o contáctanos si el problema persiste.',
+    pt: 'Algo deu errado do nosso lado. Por favor, tente novamente ou entre em contato se o problema persistir.'
+  },
+  'Try_Again': {
+    en: 'Try Again',
+    es: 'Intentar de Nuevo',
+    pt: 'Tentar Novamente'
+  },
+  'Go_Back_Home': {
+    en: 'Go Back Home',
+    es: 'Volver al Inicio',
+    pt: 'Voltar ao Início'
+  }
 };

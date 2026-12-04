@@ -1,3 +1,19 @@
+/*
+ * Copyright 2026 Clancig FullstackWeb
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
 
 import clientPromise from '@/lib/mongodb';
 import type { Product, ProductState } from './types';
@@ -50,71 +66,71 @@ const productFromDoc = (doc: any): Product | null => {
 };
 
 export const getPaginatedProducts = async (params: {
-    offset?: number;
-    limit?: number;
-    searchTerm?: string;
-    category?: string;
-    sortOrder?: string;
-    state?: ProductState;
+  offset?: number;
+  limit?: number;
+  searchTerm?: string;
+  category?: string;
+  sortOrder?: string;
+  state?: ProductState;
 }): Promise<Product[]> => {
-    const { 
-        offset = 0, 
-        limit = 12, 
-        searchTerm, 
-        category, 
-        sortOrder = 'name_asc', 
-        state 
-    } = params;
-    
-    const db = await getDb();
-    const productsCollection = db.collection<Product>('products');
+  const {
+    offset = 0,
+    limit = 12,
+    searchTerm,
+    category,
+    sortOrder = 'name_asc',
+    state
+  } = params;
 
-    const query: Filter<Product> = {};
+  const db = await getDb();
+  const productsCollection = db.collection<Product>('products');
 
-    if (state) {
-        query.state = state;
-    }
+  const query: Filter<Product> = {};
 
-    if (searchTerm) {
-        query.name = { $regex: searchTerm, $options: 'i' };
-    }
-    if (category && category !== 'All') {
-        query.category = category;
-    }
+  if (state) {
+    query.state = state;
+  }
 
-    let sort: any = {};
-    switch (sortOrder) {
-        case 'price_asc':
-            sort = { price: 1 };
-            break;
-        case 'price_desc':
-            sort = { price: -1 };
-            break;
-        case 'name_asc':
-            sort = { name: 1 };
-            break;
-        case 'name_desc':
-            sort = { name: -1 };
-            break;
-        default:
-            sort = { name: 1 };
-    }
+  if (searchTerm) {
+    query.name = { $regex: searchTerm, $options: 'i' };
+  }
+  if (category && category !== 'All') {
+    query.category = category;
+  }
 
-    const products = await productsCollection
-        .find(query)
-        .sort(sort)
-        .skip(offset)
-        .limit(limit)
-        .toArray();
-    
-    return products.map(doc => productFromDoc(doc)).filter(p => p !== null) as Product[];
+  let sort: any = {};
+  switch (sortOrder) {
+    case 'price_asc':
+      sort = { price: 1 };
+      break;
+    case 'price_desc':
+      sort = { price: -1 };
+      break;
+    case 'name_asc':
+      sort = { name: 1 };
+      break;
+    case 'name_desc':
+      sort = { name: -1 };
+      break;
+    default:
+      sort = { name: 1 };
+  }
+
+  const products = await productsCollection
+    .find(query as Filter<any>)
+    .sort(sort)
+    .skip(offset)
+    .limit(limit)
+    .toArray();
+
+  return products.map(doc => productFromDoc(doc)).filter(p => p !== null) as Product[];
 };
 
 export const getUniqueCategories = async (): Promise<string[]> => {
-    const db = await getDb();
-    const productsCollection = db.collection<Product>('products');
-    const categories = await productsCollection.distinct('category', { state: 'activo' });
-    return ['All', ...categories];
+  const db = await getDb();
+  const productsCollection = db.collection<Product>('products');
+  const categories = await productsCollection.distinct('category', { state: 'activo' });
+  return ['All', ...categories];
 }
 
 export const getAllProducts = async (): Promise<Product[]> => {
