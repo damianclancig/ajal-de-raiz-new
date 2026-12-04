@@ -72,7 +72,7 @@ export default function ShippingZonesSection({ shippingSummary }: ShippingZonesS
     if (zone.pricingMode === 'fixed') {
       return (
         <span className="text-primary font-bold">
-          Costo fijo $${formatPrice(zone.basePrice, language)}
+          Costo fijo ${formatPrice(zone.basePrice, language)}
           {zone.maxWeightKg ? ` (hasta ${zone.maxWeightKg} kg)` : ''}
         </span>
       );
@@ -80,7 +80,7 @@ export default function ShippingZonesSection({ shippingSummary }: ShippingZonesS
 
     return (
       <span className="text-primary font-bold">
-        $${formatPrice(zone.pricePerKg, language)} por kg
+        ${formatPrice(zone.pricePerKg, language)} por kg
         {zone.minWeightKg > 0 ? ` (mín. ${zone.minWeightKg} kg)` : ''}
       </span>
     );
