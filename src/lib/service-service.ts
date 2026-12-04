@@ -1,6 +1,4 @@
 
-'use server';
-
 import { getDb } from './product-service';
 import type { Service } from './types';
 import { ObjectId } from 'mongodb';

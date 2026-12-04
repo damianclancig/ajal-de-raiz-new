@@ -3,8 +3,8 @@ import SlideForm from '@/components/admin/slide-form';
 import { getSlideById } from '@/lib/slide-service';
 import { notFound } from 'next/navigation';
 
-export default async function EditSlidePage({ params }: { params: { id: string } }) {
-  const { id } = params;
+export default async function EditSlidePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
   const slide = await getSlideById(id);
 
   if (!slide) {

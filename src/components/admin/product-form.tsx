@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Loader2, Trash2, AlertTriangle, Droplets, Sun, Sprout } from 'lucide-react';
+import { Loader2, Trash2, AlertTriangle, Droplets, Sun, Sprout, Scale, Ruler } from 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
@@ -45,6 +45,9 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
   const initialOldPrice = product?.oldPrice ?? 0;
   const [rawPrice, setRawPrice] = useState(Math.round(initialPrice * 100).toString());
   const [rawOldPrice, setRawOldPrice] = useState(Math.round(initialOldPrice * 100).toString());
+  const [weightGramsInput, setWeightGramsInput] = useState<string>(
+    product?.weightGrams && product.weightGrams > 0 ? String(product.weightGrams) : ''
+  );
   const [deleteConfirmation, setDeleteConfirmation] = useState('');
 
   const getLocale = () => {
@@ -224,6 +227,91 @@ export default function ProductForm({ product, categories }: ProductFormProps) {
                     <SelectItem value="vendido">{t('vendido')}</SelectItem>
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+
+            <Separator />
+
+            <div className="space-y-4">
+              <div>
+                <h3 className="text-base font-semibold flex items-center gap-2">
+                  <Scale className="h-4 w-4 text-primary" />
+                  Logística: Peso y Dimensiones (Obligatorio)
+                </h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Necesarios para calcular el costo de envío por peso y validar los límites de caja por zona.
+                </p>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div>
+                  <Label htmlFor="weightGrams" className="flex items-center justify-between">
+                    <span>Peso (gramos) *</span>
+                    {Number(weightGramsInput) > 0 && (
+                      <span className="text-xs font-normal text-muted-foreground">
+                        {(Number(weightGramsInput) / 1000).toFixed(2)} kg
+                      </span>
+                    )}
+                  </Label>
+                  <Input
+                    id="weightGrams"
+                    name="weightGrams"
+                    type="number"
+                    min="1"
+                    step="1"
+                    required
+                    placeholder="Ej: 1500"
+                    value={weightGramsInput}
+                    onChange={(e) => setWeightGramsInput(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="lengthCm" className="flex items-center gap-1">
+                    <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
+                    Largo (cm) *
+                  </Label>
+                  <Input
+                    id="lengthCm"
+                    name="lengthCm"
+                    type="number"
+                    min="1"
+                    step="0.5"
+                    required
+                    placeholder="Ej: 25"
+                    defaultValue={product?.dimensions?.lengthCm && product.dimensions.lengthCm > 0 ? product.dimensions.lengthCm : ''}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="widthCm" className="flex items-center gap-1">
+                    <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
+                    Ancho (cm) *
+                  </Label>
+                  <Input
+                    id="widthCm"
+                    name="widthCm"
+                    type="number"
+                    min="1"
+                    step="0.5"
+                    required
+                    placeholder="Ej: 25"
+                    defaultValue={product?.dimensions?.widthCm && product.dimensions.widthCm > 0 ? product.dimensions.widthCm : ''}
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="heightCm" className="flex items-center gap-1">
+                    <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
+                    Alto (cm) *
+                  </Label>
+                  <Input
+                    id="heightCm"
+                    name="heightCm"
+                    type="number"
+                    min="1"
+                    step="0.5"
+                    required
+                    placeholder="Ej: 35"
+                    defaultValue={product?.dimensions?.heightCm && product.dimensions.heightCm > 0 ? product.dimensions.heightCm : ''}
+                  />
+                </div>
               </div>
             </div>
 

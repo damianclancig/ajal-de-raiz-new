@@ -2,7 +2,7 @@
 "use client";
 
 import type { AppErrorLog } from '@/lib/types';
-import { clearAllLogs, toggleLogResolvedStatus } from '@/lib/log-service';
+import { clearAllLogs, toggleLogResolvedStatus } from '@/lib/log-actions';
 import { useTransition } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';

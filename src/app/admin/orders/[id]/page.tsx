@@ -3,7 +3,6 @@
 import { getOrderById } from '@/lib/order-service';
 import { notFound } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { cookies } from 'next/headers';
 import { translations } from '@/lib/translations';
 import Image from 'next/image';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -12,15 +11,18 @@ import OrderStatusForm from './_components/order-status-form';
 import Link from 'next/link';
 import { formatDate, formatPrice, getStatusVariant } from '@/lib/utils';
 import { getLanguage } from '@/lib/utils-server';
+import { Separator } from '@/components/ui/separator';
+import { MapPin, Truck } from 'lucide-react';
 
-export default async function OrderDetailPage({ params }: { params: { id: string } }) {
-    const order = await getOrderById(params.id);
+export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+    const { id } = await params;
+    const order = await getOrderById(id);
 
     if (!order) {
         notFound();
     }
     
-    const lang = getLanguage();
+    const lang = await getLanguage();
     const t = (key: keyof typeof translations) => translations[key][lang] || key;
     
     return (
@@ -108,12 +110,76 @@ export default async function OrderDetailPage({ params }: { params: { id: string
                                     <span className="font-mono text-sm">{order.mercadoPagoPaymentId}</span>
                                 </div>
                             )}
-                             <div className="flex justify-between font-bold text-xl">
+                            <Separator />
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Modalidad</span>
+                                <span className="font-medium flex items-center gap-1">
+                                    {order.deliveryMethod === 'pickup' ? (
+                                        <><MapPin className="h-3.5 w-3.5 text-primary" /> Retiro en Bernal</>
+                                    ) : (
+                                        <><Truck className="h-3.5 w-3.5 text-primary" /> {order.shippingZoneName || 'Envío a domicilio'}</>
+                                    )}
+                                </span>
+                            </div>
+                            {order.totalWeightGrams && order.totalWeightGrams > 0 && (
+                                <div className="flex justify-between text-sm">
+                                    <span className="text-muted-foreground">Peso total</span>
+                                    <span>{(order.totalWeightGrams / 1000).toFixed(2)} kg</span>
+                                </div>
+                            )}
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Subtotal</span>
+                                <span>${formatPrice(order.subtotal ?? order.totalPrice, lang)}</span>
+                            </div>
+                            <div className="flex justify-between text-sm">
+                                <span className="text-muted-foreground">Envío</span>
+                                <span>
+                                    {(order.shippingCost ?? 0) === 0
+                                        ? 'Gratis'
+                                        : `$${formatPrice(order.shippingCost, lang)}`}
+                                </span>
+                            </div>
+                            <Separator />
+                            <div className="flex justify-between font-bold text-xl">
                                 <span>Total</span>
-                                <span>${formatPrice(order.totalPrice)}</span>
+                                <span>${formatPrice(order.totalPrice, lang)}</span>
                             </div>
                         </CardContent>
                     </Card>
+
+                    {order.deliveryMethod !== 'pickup' && order.shippingAddress && (
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-lg">
+                                    <MapPin className="h-5 w-5 text-primary" />
+                                    Dirección de Envío
+                                </CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-1.5 text-sm">
+                                <p className="font-medium">
+                                    {order.shippingAddress.street} {order.shippingAddress.number}
+                                    {order.shippingAddress.floorOrApt ? ` (${order.shippingAddress.floorOrApt})` : ''}
+                                </p>
+                                {order.shippingAddress.betweenStreets && (
+                                    <p className="text-muted-foreground">
+                                        Entre calles: {order.shippingAddress.betweenStreets}
+                                    </p>
+                                )}
+                                <p>
+                                    {order.shippingAddress.neighborhood ? `${order.shippingAddress.neighborhood}, ` : ''}
+                                    {order.shippingAddress.city}
+                                </p>
+                                <p className="text-muted-foreground">
+                                    {order.shippingAddress.province} — CP {order.shippingAddress.zipCode} ({order.shippingAddress.country || 'Argentina'})
+                                </p>
+                                {order.shippingAddress.instructions && (
+                                    <p className="text-xs text-muted-foreground pt-2 border-t mt-2">
+                                        <strong>Indicaciones:</strong> {order.shippingAddress.instructions}
+                                    </p>
+                                )}
+                            </CardContent>
+                        </Card>
+                    )}
                      <Card>
                         <CardHeader>
                            <CardTitle>Actualizar Estado</CardTitle>

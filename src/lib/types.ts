@@ -1,12 +1,16 @@
 
 
-'use server';
-
 import type { ObjectId } from 'mongodb';
 
 export type Language = 'en' | 'es' | 'pt';
 
 export type ProductState = 'activo' | 'inactivo' | 'vendido';
+
+export interface ProductDimensions {
+  lengthCm: number;
+  widthCm: number;
+  heightCm: number;
+}
 
 export interface Product {
   id: string;
@@ -26,6 +30,9 @@ export interface Product {
   isFeatured: boolean;
   state: ProductState;
   dataAiHint: string;
+  weightGrams: number;
+  dimensions: ProductDimensions;
+  hasShippingData?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -33,6 +40,9 @@ export interface Product {
 export interface Address {
   street?: string;
   number?: string;
+  floorOrApt?: string;
+  betweenStreets?: string;
+  neighborhood?: string;
   city?: string;
   province?: string;
   country?: string;
@@ -90,6 +100,8 @@ export interface PopulatedCartItem {
   quantity: number;
   image: string;
   countInStock: number;
+  weightGrams: number;
+  dimensions: ProductDimensions;
 }
 
 export interface PopulatedCart {
@@ -97,6 +109,7 @@ export interface PopulatedCart {
   userId: string;
   items: PopulatedCartItem[];
   totalPrice: number;
+  totalWeightGrams: number;
 }
 
 export type OrderStatus = 
@@ -109,6 +122,94 @@ export type OrderStatus =
     | 'Cancelado';
 
 export type PaymentMethod = 'Efectivo' | 'Transferencia Bancaria' | 'MercadoPago';
+
+export type DeliveryMethod = 'shipping' | 'pickup';
+
+export type ShippingPricingMode = 'fixed' | 'per_kg';
+export type OverweightPolicy = 'charge_extra' | 'block_manual';
+
+export interface ShippingZoneConfig {
+  id: string;
+  _id?: ObjectId;
+  zoneNumber: number;
+  name: string;
+  description?: string;
+  pricingMode: ShippingPricingMode;
+  basePrice: number;
+  pricePerKg: number;
+  minWeightKg: number;
+  maxWeightKg: number | null;
+  extraKgPrice: number | null;
+  overweightPolicy: OverweightPolicy;
+  maxPackageLengthCm: number | null;
+  maxPackageWidthCm: number | null;
+  maxPackageHeightCm: number | null;
+  freeShippingMinAmount: number | null;
+  minOrderAmount: number | null;
+  isDefault: boolean;
+  isActive: boolean;
+  postalCodes: number[];
+  coverageSummary: string[];
+  updatedAt: string;
+}
+
+export interface ShippingSettings {
+  id: string;
+  _id?: ObjectId;
+  key: 'default';
+  pickupEnabled: boolean;
+  pickupLabel: string;
+  pickupDescription: string;
+  updatedAt: string;
+}
+
+export interface PublicShippingZoneSummary {
+  id: string;
+  zoneNumber: number;
+  name: string;
+  description?: string;
+  pricingMode: ShippingPricingMode;
+  basePrice: number;
+  pricePerKg: number;
+  minWeightKg: number;
+  maxWeightKg: number | null;
+  extraKgPrice: number | null;
+  overweightPolicy: OverweightPolicy;
+  maxPackageLengthCm: number | null;
+  maxPackageWidthCm: number | null;
+  maxPackageHeightCm: number | null;
+  freeShippingMinAmount: number | null;
+  minOrderAmount: number | null;
+  isDefault: boolean;
+  isActive: boolean;
+  coverageSummary: string[];
+  postalCodesCount: number;
+}
+
+export interface PublicShippingSummary {
+  zones: PublicShippingZoneSummary[];
+  settings: ShippingSettings;
+}
+
+export interface ShippingQuote {
+  eligible: boolean;
+  cost: number;
+  deliveryMethod: DeliveryMethod;
+  zoneNumber: number | null;
+  zoneName: string;
+  freeShippingApplied: boolean;
+  remainingForFreeShipping: number | null;
+  totalWeightGrams: number;
+  billableWeightKg: number;
+  message: string;
+  reason?:
+    | 'invalid_cp'
+    | 'zone_inactive'
+    | 'below_min_order'
+    | 'overweight'
+    | 'oversized'
+    | 'pickup_disabled';
+}
 
 export interface OrderItem {
     productId: string;
@@ -132,7 +233,14 @@ export interface Order {
     userId: string;
     user?: User;
     items: OrderItem[];
+    subtotal: number;
+    shippingCost: number;
     totalPrice: number;
+    deliveryMethod: DeliveryMethod;
+    shippingZoneName?: string;
+    shippingZoneNumber?: number | null;
+    totalWeightGrams?: number;
+    shippingAddress?: Address;
     paymentMethod: PaymentMethod;
     status: OrderStatus;
     receiptUrl?: string;

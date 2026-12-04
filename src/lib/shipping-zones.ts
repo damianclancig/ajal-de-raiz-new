@@ -1,143 +1,160 @@
-export interface ShippingZone {
-    zona: number;
-    nombre: string;
-    precio?: number;
-    precioPorKg?: number;
-    minKg?: number;
-    gratisDesde: number;
-    cps: number[];
-    descripcion?: string;
-    priceDetails?: string[]; // Mantener para la sección informativa
-    cobertura?: string[]; // Mantener para la sección informativa
-}
+import type { ShippingSettings, ShippingZoneConfig } from './types';
 
-export const zones: ShippingZone[] = [
+export type SeedShippingZone = Omit<ShippingZoneConfig, 'id' | '_id' | 'updatedAt'>;
+export type SeedShippingSettings = Omit<ShippingSettings, 'id' | '_id' | 'updatedAt'>;
+
+const uniqueSorted = (codes: number[]): number[] =>
+  Array.from(new Set(codes)).sort((a, b) => a - b);
+
+export const DEFAULT_SHIPPING_SETTINGS: SeedShippingSettings = {
+  key: 'default',
+  pickupEnabled: true,
+  pickupLabel: 'Retiro en punto de encuentro — Bernal',
+  pickupDescription:
+    'Sin costo. Coordinamos día, horario y punto de encuentro en Bernal por WhatsApp al confirmar tu pedido.',
+};
+
+export const DEFAULT_SHIPPING_ZONES: SeedShippingZone[] = [
   {
-    zona: 1,
-    nombre: "Zona 1 – Partido de Quilmes",
-    precio: 0,
-    gratisDesde: 0,
-    cps: [
-      1876, // Bernal
-      1878, // Don Bosco
-      1879, // Quilmes
-      1881, // San Francisco Solano
+    zoneNumber: 1,
+    name: 'Zona 1 – Partido de Quilmes',
+    description: 'Envío propio desde nuestro vivero en Bernal.',
+    pricingMode: 'fixed',
+    basePrice: 0,
+    pricePerKg: 0,
+    minWeightKg: 0,
+    maxWeightKg: 20,
+    extraKgPrice: null,
+    overweightPolicy: 'block_manual',
+    maxPackageLengthCm: null,
+    maxPackageWidthCm: null,
+    maxPackageHeightCm: null,
+    freeShippingMinAmount: 0,
+    minOrderAmount: null,
+    isDefault: false,
+    isActive: true,
+    postalCodes: uniqueSorted([
+      1876, // Bernal / Don Bosco
+      1878, // Quilmes Centro / Don Bosco
+      1879, // Quilmes Oeste
+      1881, // San Francisco Solano / Villa La Florida
       1882, // Ezpeleta
+    ]),
+    coverageSummary: [
+      'Bernal y Don Bosco (1876)',
+      'Quilmes Centro y Oeste (1878, 1879)',
+      'San Fco. Solano y Villa La Florida (1881)',
+      'Ezpeleta (1882)',
     ],
-    cobertura: [
-        "Bernal (1876)",
-        "Don Bosco (1878)",
-        "Quilmes (1879)",
-        "San Fco. Solano (1881)",
-        "Ezpeleta (1882)"
-    ],
-    priceDetails: [
-        "$0 sin mínimo de compra."
-    ]
   },
   {
-    zona: 2,
-    nombre: "Zona 2 – GBA cercano",
-    precio: 16400,
-    gratisDesde: 30000,
-    cps: [
-        // Avellaneda
-        1870, // Avellaneda Centro
-        1871, // Dock Sud
-        1872, // Sarandí
-        1873, // Crucecita
-        1874, // Piñeyro
-        1875, // Wilde
-        // Lanús
-        1822, // Valentín Alsina
-        1823, // Gerli
-        1824, // Lanús Oeste y Este
-        1825, // Monte Chingolo, Remedios de Escalada
-        1826, // Remedios de Escalada
-        // Lomas de Zamora
-        1828, // Banfield
-        1832, // Lomas de Zamora
-        1833, // Temperley
-        1834, // Temperley
-        1836, // Llavallol
-        1838, // Turdera
-        // Almirante Brown
-        1846, // Adrogué, San José
-        1847, // Rafael Calzada
-        1849, // Claypole
-        1850, // Don Orione
-        1852, // Burzaco
-        1854, // Longchamps
-        // Florencio Varela
-        1888, // Florencio Varela
-        1889, // Bosques
-        1890, // Cruce Varela (Zeballos)
-        // Berazategui
-        1884, // Berazategui
-        1885, // G.E. Hudson
-        1886, // Plátanos
-        1891, // Villa España
-        1893, // Ranelagh
-        1894, // Sourigues
+    zoneNumber: 2,
+    name: 'Zona 2 – GBA cercano',
+    description: 'Entrega en vehículo propio coordinando día y franja horaria.',
+    pricingMode: 'fixed',
+    basePrice: 16400,
+    pricePerKg: 0,
+    minWeightKg: 0,
+    maxWeightKg: 5,
+    extraKgPrice: null,
+    overweightPolicy: 'block_manual',
+    maxPackageLengthCm: null,
+    maxPackageWidthCm: null,
+    maxPackageHeightCm: null,
+    freeShippingMinAmount: 30000,
+    minOrderAmount: null,
+    isDefault: false,
+    isActive: true,
+    postalCodes: uniqueSorted([
+      // Avellaneda
+      1870, 1871, 1872, 1873, 1874, 1875,
+      // Lanús
+      1822, 1823, 1824, 1825, 1826,
+      // Lomas de Zamora (incl. Villa Fiorito 1821 e Ing. Budge 1831)
+      1821, 1828, 1831, 1832, 1833, 1834, 1836, 1838,
+      // Almirante Brown (incl. José Mármol 1845 y Glew 1856)
+      1845, 1846, 1847, 1849, 1850, 1852, 1854, 1856,
+      // Florencio Varela
+      1888, 1889, 1890,
+      // Berazategui
+      1884, 1885, 1886, 1891, 1893, 1894,
+    ]),
+    coverageSummary: [
+      'Avellaneda (Completo)',
+      'Lanús (Completo)',
+      'Lomas de Zamora (Banfield, Lomas, Temperley, Fiorito, etc.)',
+      'Alte. Brown (Adrogué, José Mármol, Burzaco, Calzada, Glew, etc.)',
+      'Berazategui (Centro, Hudson, Plátanos, Ranelagh, etc.)',
+      'Florencio Varela (Centro, Bosques, Zeballos)',
     ],
-    cobertura: [
-        "Avellaneda (Completo)",
-        "Lanús (Completo)",
-        "Lomas de Zamora (Completo)",
-        "Alte. Brown (Adrogué, Burzaco, Calzada, etc.)",
-        "Berazategui (Centro, Hudson, Plátanos, etc.)",
-        "Florencio Varela (Centro, Bosques, etc.)",
-    ],
-    priceDetails: [
-        "Costo fijo de $16.400 (hasta 5 kg).",
-        "¡Envío GRATIS si tu compra supera los $30.000!"
-    ]
   },
   {
-    zona: 3,
-    nombre: "Zona 3 – AMBA extendido",
-    precioPorKg: 11130,
-    minKg: 2,
-    gratisDesde: 50000,
-    cps: [
-      // CABA (todos los códigos postales desde 1000 a 1499)
-      ...Array.from({length: 500}, (_, i) => 1000 + i), 
-      // GBA Norte
-      1602, 1603, 1604, 1605, 1606, 1607, 1609, 1610, 1611, 1613, 1614, 1615, 1616, 1617, 1618, 1619, 1620, 1621, 1636, 1638, 1640, 1641, 1642, 1643, 1644, 1646, 1647, 1648,
-      // GBA Oeste
-      1650, 1651, 1653, 1655, 1657, 1672, 1674, 1676, 1678, 1682, 1684, 1686, 1702, 1704, 1706, 1708, 1712, 1713, 1714, 1716, 1718, 1722, 1723, 1727, 1731, 1736, 1740, 1741, 1742, 1743, 1744, 1746, 1748, 1754, 1755, 1757, 1759, 1765, 1766, 1768, 1770, 1772, 1773, 1774, 1776, 1778, 1779,
-      // Resto GBA Sur
-      1804, 1806, 1842, // Ezeiza, Monte Grande
+    zoneNumber: 3,
+    name: 'Zona 3 – AMBA extendido',
+    description: 'Envío embalado y protegido mediante flete o correo.',
+    pricingMode: 'per_kg',
+    basePrice: 0,
+    pricePerKg: 11130,
+    minWeightKg: 2,
+    maxWeightKg: 20,
+    extraKgPrice: null,
+    overweightPolicy: 'block_manual',
+    maxPackageLengthCm: 100,
+    maxPackageWidthCm: 60,
+    maxPackageHeightCm: 60,
+    freeShippingMinAmount: 50000,
+    minOrderAmount: null,
+    isDefault: false,
+    isActive: true,
+    postalCodes: uniqueSorted([
+      // CABA (rango real 1000 a 1440)
+      ...Array.from({ length: 441 }, (_, i) => 1000 + i),
+      // GBA Norte (incl. Escobar 1625, Pilar 1629, Tigre 1648/1649)
+      1602, 1603, 1604, 1605, 1606, 1607, 1609, 1610, 1611, 1613, 1614, 1615,
+      1616, 1617, 1618, 1619, 1620, 1621, 1625, 1627, 1629, 1631, 1636, 1638,
+      1640, 1641, 1642, 1643, 1644, 1646, 1647, 1648, 1649,
+      // GBA Oeste / Noroeste (incl. San Miguel, Bella Vista, José C. Paz, Villa Tesei, Lomas del Mirador, Virrey del Pino)
+      1650, 1651, 1653, 1655, 1657, 1661, 1663, 1665, 1667, 1669, 1672, 1674,
+      1676, 1678, 1682, 1684, 1686, 1688, 1702, 1704, 1706, 1708, 1712, 1713,
+      1714, 1716, 1718, 1722, 1723, 1727, 1731, 1736, 1740, 1741, 1742, 1743,
+      1744, 1746, 1748, 1752, 1754, 1755, 1757, 1759, 1763, 1765, 1766, 1768,
+      1770, 1772, 1773, 1774, 1776, 1778, 1779,
+      // Resto GBA Sur (Ezeiza, Monte Grande, El Jagüel, Guernica, Alejandro Korn, San Vicente)
+      1804, 1805, 1806, 1807, 1812, 1839, 1842, 1862, 1864, 1865,
       // La Plata, Berisso, Ensenada
-      1896, 1897, 1900, 1901, 1902, 1903, 1904, 1906, 1907, 1909, 1910, 1912, 1913, 1914, 1915, 1916, 1917, 1923, 1925
+      1896, 1897, 1900, 1901, 1902, 1903, 1904, 1906, 1907, 1909, 1910, 1912,
+      1913, 1914, 1915, 1916, 1917, 1923, 1925,
+    ]),
+    coverageSummary: [
+      'CABA (Todos los barrios)',
+      'GBA Norte (V. López, San Isidro, Tigre, Pilar, Escobar, etc.)',
+      'GBA Oeste (Morón, La Matanza, Tres de Febrero, San Miguel, Merlo, Moreno, etc.)',
+      'Resto GBA Sur (Ezeiza, Monte Grande, San Vicente, Guernica)',
+      'La Plata, Berisso y Ensenada',
     ],
-     cobertura: [
-        "CABA (Completo)",
-        "GBA Norte (V. López, San Isidro, Tigre, etc.)",
-        "GBA Oeste (Morón, La Matanza, Merlo, Moreno, etc.)",
-        "Resto GBA Sur (Ezeiza, Monte Grande)",
-        "La Plata, Berisso y Ensenada."
-    ],
-    priceDetails: [
-        "Costo de $11.130 por kg (mínimo 2 kg).",
-        "¡Envío GRATIS si tu compra supera los $50.000!"
-    ]
   },
   {
-    zona: 4,
-    nombre: "Zona 4 – Resto del País",
-    precioPorKg: 11130,
-    minKg: 2,
-    gratisDesde: 50000,
-    cps: [], // Zona por defecto, no necesita CP
-    cobertura: [
-        "Toda la Provincia de Bs. As. fuera de AMBA.",
-        "Todo el interior del país."
+    zoneNumber: 4,
+    name: 'Zona 4 – Resto del País',
+    description: 'Envío embalado por OCA, Andreani, Correo Argentino o encomiendas.',
+    pricingMode: 'per_kg',
+    basePrice: 0,
+    pricePerKg: 11130,
+    minWeightKg: 2,
+    maxWeightKg: 20,
+    extraKgPrice: null,
+    overweightPolicy: 'block_manual',
+    maxPackageLengthCm: 100,
+    maxPackageWidthCm: 60,
+    maxPackageHeightCm: 60,
+    freeShippingMinAmount: 50000,
+    minOrderAmount: null,
+    isDefault: true,
+    isActive: true,
+    postalCodes: [],
+    coverageSummary: [
+      'Interior de la Provincia de Buenos Aires (fuera de AMBA)',
+      'Todo el interior del país',
     ],
-    priceDetails: [
-        "Costo de $11.130 por kg (mínimo 2 kg).",
-        "¡Envío GRATIS si tu compra supera los $50.000!",
-        "Envío por OCA, Andreani, Correo Argentino o encomiendas (a definir)."
-    ]
-  }
+  },
 ];

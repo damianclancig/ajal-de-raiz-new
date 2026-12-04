@@ -6,11 +6,12 @@ import type { Product } from '@/lib/types';
 import type { Metadata } from 'next';
 
 type Props = {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug);
+  const { slug } = await params;
+  const product = await getProductBySlug(slug);
 
   if (!product) {
     return {
@@ -49,9 +50,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 import { auth } from "@/auth";
 
 // This is a Server Component that fetches data.
-export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
+export default async function ProductDetailPage({ params }: Props) {
+  const { slug } = await params;
   const session = await auth();
-  const product: Product | null = await getProductBySlug(params.slug);
+  const product: Product | null = await getProductBySlug(slug);
 
   if (!product) {
     notFound();

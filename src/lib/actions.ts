@@ -4,7 +4,7 @@
 
 import { revalidatePath } from 'next/cache';
 import clientPromise from '@/lib/mongodb';
-import { Product, ProductState, User, HeroSlide, SlideState, Cart, CartItem, PopulatedCart, PopulatedCartItem, Order, OrderItem, OrderStatus, PaymentMethod, Address, Service } from './types';
+import { Product, ProductState, User, HeroSlide, SlideState, Cart, CartItem, PopulatedCart, PopulatedCartItem, Order, OrderItem, OrderStatus, PaymentMethod, DeliveryMethod, Address, Service } from './types';
 import { ObjectId } from 'mongodb';
 import { redirect } from 'next/navigation';
 import { hash } from 'bcryptjs';
@@ -15,7 +15,8 @@ import { auth, signIn } from '@/auth';
 import { getOrderById, getPendingPaymentOrdersCount } from './order-service';
 import { createPreference } from './mercadopago-service';
 import { getCurrentUser } from './user-service';
-import { zones } from './shipping-zones';
+import { computeShippingQuote, getShippingSettings, getShippingZones } from './shipping-service';
+import { getMissingAddressFields, isShippingAddressComplete } from './address-utils';
 
 type ActionResponse = {
   success: boolean;
@@ -80,7 +81,18 @@ export async function verifyRecaptchaAction(token: string): Promise<{ success: b
 }
 
 
+async function getAdminSession() {
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
+    return null;
+  }
+  return session;
+}
+
 export async function createProduct(formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     const db = await getDb();
     const productsCollection = db.collection('products');
@@ -89,10 +101,29 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
     const price = parseFloat(formData.get('price') as string);
     const oldPrice = parseFloat(formData.get('oldPrice') as string);
     const countInStock = parseInt(formData.get('countInStock') as string, 10);
+    const weightGrams = parseInt(formData.get('weightGrams') as string, 10);
+    const lengthCm = parseFloat(formData.get('lengthCm') as string);
+    const widthCm = parseFloat(formData.get('widthCm') as string);
+    const heightCm = parseFloat(formData.get('heightCm') as string);
     const images = getImagesFromFormData(formData);
 
     if (!name || isNaN(price)) {
       return { success: false, message: "Name and Price are required." };
+    }
+    if (
+      isNaN(weightGrams) ||
+      weightGrams <= 0 ||
+      isNaN(lengthCm) ||
+      lengthCm <= 0 ||
+      isNaN(widthCm) ||
+      widthCm <= 0 ||
+      isNaN(heightCm) ||
+      heightCm <= 0
+    ) {
+      return {
+        success: false,
+        message: 'El peso (en gramos) y las dimensiones (largo, ancho y alto en cm) son obligatorios y deben ser mayores a 0.',
+      };
     }
 
     let slug = createSlug(name);
@@ -118,6 +149,12 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
       numReviews: 0,
       countInStock: isNaN(countInStock) ? 0 : countInStock,
       dataAiHint: '',
+      weightGrams,
+      dimensions: {
+        lengthCm,
+        widthCm,
+        heightCm,
+      },
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
@@ -141,6 +178,9 @@ export async function createProduct(formData: FormData): Promise<ActionResponse>
 }
 
 export async function updateProduct(productId: string, formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(productId)) {
       return { success: false, message: 'Invalid product ID.' };
@@ -152,6 +192,10 @@ export async function updateProduct(productId: string, formData: FormData): Prom
     const price = parseFloat(formData.get('price') as string);
     const oldPrice = parseFloat(formData.get('oldPrice') as string);
     const countInStock = parseInt(formData.get('countInStock') as string, 10);
+    const weightGrams = parseInt(formData.get('weightGrams') as string, 10);
+    const lengthCm = parseFloat(formData.get('lengthCm') as string);
+    const widthCm = parseFloat(formData.get('widthCm') as string);
+    const heightCm = parseFloat(formData.get('heightCm') as string);
     const state = formData.get('state') as ProductState;
     const images = getImagesFromFormData(formData);
 
@@ -161,6 +205,21 @@ export async function updateProduct(productId: string, formData: FormData): Prom
     }
     if (!['activo', 'inactivo', 'vendido'].includes(state)) {
       return { success: false, message: 'Invalid state value.' };
+    }
+    if (
+      isNaN(weightGrams) ||
+      weightGrams <= 0 ||
+      isNaN(lengthCm) ||
+      lengthCm <= 0 ||
+      isNaN(widthCm) ||
+      widthCm <= 0 ||
+      isNaN(heightCm) ||
+      heightCm <= 0
+    ) {
+      return {
+        success: false,
+        message: 'El peso (en gramos) y las dimensiones (largo, ancho y alto en cm) son obligatorios y deben ser mayores a 0.',
+      };
     }
 
     const updateFields: { [key: string]: any } = {
@@ -174,6 +233,12 @@ export async function updateProduct(productId: string, formData: FormData): Prom
       isFeatured: formData.get('isFeatured') === 'on',
       state: state,
       countInStock: isNaN(countInStock) ? 0 : countInStock,
+      weightGrams,
+      dimensions: {
+        lengthCm,
+        widthCm,
+        heightCm,
+      },
       updatedAt: new Date().toISOString(),
     };
 
@@ -210,6 +275,9 @@ export async function updateProduct(productId: string, formData: FormData): Prom
 }
 
 export async function deleteProduct(productId: string): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(productId)) {
       return { success: false, message: 'Invalid product ID.' };
@@ -228,7 +296,39 @@ export async function deleteProduct(productId: string): Promise<ActionResponse> 
 
     const updatedProductDoc = await productsCollection.findOne({ _id: new ObjectId(productId) });
     const productFromDoc = (doc: any): Product => ({
-      id: doc._id.toString(), name: doc.name, slug: doc.slug, category: doc.category, images: doc.images || [], price: doc.price, brand: doc.brand, rating: doc.rating, numReviews: doc.numReviews, countInStock: doc.countInStock, description: doc.description, care: doc.care, isFeatured: doc.isFeatured || false, state: doc.state || 'inactivo', dataAiHint: doc.dataAiHint || 'product image', createdAt: doc.createdAt?.toString(), updatedAt: doc.updatedAt?.toString(), oldPrice: doc.oldPrice,
+      id: doc._id.toString(),
+      name: doc.name,
+      slug: doc.slug,
+      category: doc.category,
+      images: doc.images || [],
+      price: doc.price,
+      brand: doc.brand,
+      rating: doc.rating,
+      numReviews: doc.numReviews,
+      countInStock: doc.countInStock,
+      description: doc.description,
+      care: doc.care,
+      isFeatured: doc.isFeatured || false,
+      state: doc.state || 'inactivo',
+      dataAiHint: doc.dataAiHint || 'product image',
+      weightGrams: typeof doc.weightGrams === 'number' ? doc.weightGrams : 0,
+      dimensions: {
+        lengthCm: typeof doc.dimensions?.lengthCm === 'number' ? doc.dimensions.lengthCm : 0,
+        widthCm: typeof doc.dimensions?.widthCm === 'number' ? doc.dimensions.widthCm : 0,
+        heightCm: typeof doc.dimensions?.heightCm === 'number' ? doc.dimensions.heightCm : 0,
+      },
+      hasShippingData:
+        typeof doc.weightGrams === 'number' &&
+        doc.weightGrams > 0 &&
+        typeof doc.dimensions?.lengthCm === 'number' &&
+        doc.dimensions.lengthCm > 0 &&
+        typeof doc.dimensions?.widthCm === 'number' &&
+        doc.dimensions.widthCm > 0 &&
+        typeof doc.dimensions?.heightCm === 'number' &&
+        doc.dimensions.heightCm > 0,
+      createdAt: doc.createdAt?.toString(),
+      updatedAt: doc.updatedAt?.toString(),
+      oldPrice: doc.oldPrice,
     });
     const updatedProduct = productFromDoc(updatedProductDoc);
 
@@ -246,6 +346,9 @@ export async function deleteProduct(productId: string): Promise<ActionResponse> 
 }
 
 export async function physicallyDeleteProduct(productId: string): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(productId)) {
       return { success: false, message: 'Invalid product ID.' };
@@ -280,7 +383,14 @@ export async function getPaginatedProducts(params: {
   state?: ProductState;
 }): Promise<ActionResponse> {
   try {
-    const products = await getPaginatedProductsService(params);
+    let queryParams = params;
+    if (params.state !== 'activo') {
+      const adminSession = await getAdminSession();
+      if (!adminSession) {
+        queryParams = { ...params, state: 'activo' };
+      }
+    }
+    const products = await getPaginatedProductsService(queryParams);
     return { success: true, message: 'Products fetched', products };
   } catch (error) {
     const message = error instanceof Error ? error.message : 'An unknown error occurred.';
@@ -347,36 +457,40 @@ export async function updateUserProfile(formData: FormData): Promise<ActionRespo
     const userId = new ObjectId(session.user.id);
 
     const address: Address = {
-      street: formData.get('street') as string,
-      number: formData.get('number') as string,
-      city: formData.get('city') as string,
-      province: formData.get('province') as string,
-      country: "Argentina",
-      zipCode: formData.get('zipCode') as string,
-      instructions: formData.get('instructions') as string,
+      street: (formData.get('street') as string || '').trim(),
+      number: (formData.get('number') as string || '').trim(),
+      floorOrApt: (formData.get('floorOrApt') as string || '').trim(),
+      betweenStreets: (formData.get('betweenStreets') as string || '').trim(),
+      neighborhood: (formData.get('neighborhood') as string || '').trim(),
+      city: (formData.get('city') as string || '').trim(),
+      province: (formData.get('province') as string || '').trim(),
+      country: (formData.get('country') as string || 'Argentina').trim() || 'Argentina',
+      zipCode: (formData.get('zipCode') as string || '').trim(),
+      instructions: (formData.get('instructions') as string || '').trim(),
     };
 
-    const updateData: Partial<User> & { $unset?: { profileImage?: string } } = {
+    const updateData: Partial<User> = {
       name: formData.get('name') as string,
       phone: formData.get('phone') as string,
       address: address,
       updatedAt: new Date().toISOString(),
     };
 
+    const updateOperation: { $set: Partial<User>; $unset?: { profileImage: '' } } = {
+      $set: updateData,
+    };
+
     const profileImage = formData.get('profileImage') as string;
 
     if (profileImage) {
       updateData.profileImage = profileImage;
-    } else {
-      // If the profileImage field is present but empty, it means we should remove it.
-      if (formData.has('profileImage')) {
-        updateData.$unset = { profileImage: "" };
-      }
+    } else if (formData.has('profileImage')) {
+      updateOperation.$unset = { profileImage: '' };
     }
 
     const result = await usersCollection.updateOne(
       { _id: userId },
-      { $set: updateData }
+      updateOperation
     );
 
     if (result.matchedCount === 0) {
@@ -396,6 +510,9 @@ export async function updateUserProfile(formData: FormData): Promise<ActionRespo
 
 
 export async function updateUser(userId: string, formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(userId)) {
       return { success: false, message: 'Invalid user ID.' };
@@ -409,13 +526,16 @@ export async function updateUser(userId: string, formData: FormData): Promise<Ac
     }
 
     const address: Address = {
-      street: formData.get('street') as string,
-      number: formData.get('number') as string,
-      city: formData.get('city') as string,
-      province: formData.get('province') as string,
-      country: formData.get('country') as string,
-      zipCode: formData.get('zipCode') as string,
-      instructions: formData.get('instructions') as string,
+      street: (formData.get('street') as string || '').trim(),
+      number: (formData.get('number') as string || '').trim(),
+      floorOrApt: (formData.get('floorOrApt') as string || '').trim(),
+      betweenStreets: (formData.get('betweenStreets') as string || '').trim(),
+      neighborhood: (formData.get('neighborhood') as string || '').trim(),
+      city: (formData.get('city') as string || '').trim(),
+      province: (formData.get('province') as string || '').trim(),
+      country: (formData.get('country') as string || 'Argentina').trim() || 'Argentina',
+      zipCode: (formData.get('zipCode') as string || '').trim(),
+      instructions: (formData.get('instructions') as string || '').trim(),
     };
 
     const updateData = {
@@ -447,6 +567,13 @@ export async function updateUser(userId: string, formData: FormData): Promise<Ac
 }
 
 export async function deleteUser(userId: string): Promise<ActionResponse> {
+  const adminSession = await getAdminSession();
+  if (!adminSession) {
+    return { success: false, message: 'No autorizado.' };
+  }
+  if (adminSession.user.id === userId) {
+    return { success: false, message: 'No puedes eliminar tu propia cuenta.' };
+  }
   try {
     if (!ObjectId.isValid(userId)) {
       return { success: false, message: 'Invalid user ID.' };
@@ -475,6 +602,9 @@ export async function deleteUser(userId: string): Promise<ActionResponse> {
 // SLIDE ACTIONS
 
 export async function createSlide(formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     const db = await getDb();
     const slidesCollection = db.collection('heroSlides');
@@ -519,6 +649,9 @@ export async function createSlide(formData: FormData): Promise<ActionResponse> {
 }
 
 export async function updateSlide(slideId: string, formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(slideId)) {
       return { success: false, message: 'Invalid slide ID.' };
@@ -570,6 +703,9 @@ export async function updateSlide(slideId: string, formData: FormData): Promise<
 }
 
 export async function deleteSlide(slideId: string): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     if (!ObjectId.isValid(slideId)) {
       return { success: false, message: 'Invalid slide ID.' };
@@ -595,6 +731,9 @@ export async function deleteSlide(slideId: string): Promise<ActionResponse> {
 
 // SERVICE ACTIONS
 export async function createService(formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   try {
     const db = await getDb();
     const servicesCollection = db.collection('services');
@@ -631,6 +770,9 @@ export async function createService(formData: FormData): Promise<ActionResponse>
 }
 
 export async function updateService(serviceId: string, formData: FormData): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   if (!ObjectId.isValid(serviceId)) {
     return { success: false, message: 'Invalid service ID.' };
   }
@@ -675,6 +817,9 @@ export async function updateService(serviceId: string, formData: FormData): Prom
 }
 
 export async function deleteService(serviceId: string): Promise<ActionResponse> {
+  if (!(await getAdminSession())) {
+    return { success: false, message: 'No autorizado.' };
+  }
   if (!ObjectId.isValid(serviceId)) {
     return { success: false, message: 'Invalid service ID.' };
   }
@@ -814,7 +959,7 @@ export async function handleContactForm(formData: FormData): Promise<ActionRespo
 
 // CART ACTIONS
 
-async function getPopulatedCart(userId: string): Promise<PopulatedCart | null> {
+export async function getPopulatedCart(userId: string): Promise<PopulatedCart | null> {
   const db = await getDb();
   const cartsCollection = db.collection<Cart>('carts');
   const cart = await cartsCollection.findOne({ userId: new ObjectId(userId) });
@@ -825,6 +970,7 @@ async function getPopulatedCart(userId: string): Promise<PopulatedCart | null> {
       userId,
       items: [],
       totalPrice: 0,
+      totalWeightGrams: 0,
     };
   }
 
@@ -839,7 +985,9 @@ async function getPopulatedCart(userId: string): Promise<PopulatedCart | null> {
           price: product.price,
           quantity: item.quantity,
           image: product.images[0],
-          countInStock: product.countInStock
+          countInStock: product.countInStock,
+          weightGrams: product.weightGrams || 0,
+          dimensions: product.dimensions || { lengthCm: 0, widthCm: 0, heightCm: 0 },
         };
       }
       return null;
@@ -847,12 +995,17 @@ async function getPopulatedCart(userId: string): Promise<PopulatedCart | null> {
   ).then(items => items.filter((item): item is PopulatedCartItem => item !== null));
 
   const totalPrice = populatedItems.reduce((total, item) => total + item.price * item.quantity, 0);
+  const totalWeightGrams = populatedItems.reduce(
+    (total, item) => total + (item.weightGrams || 0) * item.quantity,
+    0
+  );
 
   return {
     id: cart._id.toString(),
     userId,
     items: populatedItems,
     totalPrice,
+    totalWeightGrams,
   };
 }
 
@@ -979,11 +1132,29 @@ export async function removeFromCart(productId: string): Promise<ActionResponse>
 
 // ORDER ACTIONS
 
-export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionResponse> {
+export async function createOrder(
+  paymentMethod: PaymentMethod,
+  deliveryMethod: DeliveryMethod = 'shipping'
+): Promise<ActionResponse> {
   const session = await auth();
   const user = await getCurrentUser();
   if (!session?.user?.id || !user) {
     return { success: false, message: "User not authenticated." };
+  }
+
+  if (!user.phone || user.phone.replace(/\D/g, '').length < 6) {
+    return {
+      success: false,
+      message: "Por favor, completá tu teléfono / WhatsApp en tu perfil antes de finalizar el pedido.",
+    };
+  }
+
+  if (deliveryMethod === 'shipping' && !isShippingAddressComplete(user.address)) {
+    const missing = getMissingAddressFields(user.address);
+    return {
+      success: false,
+      message: `Faltan datos obligatorios de tu dirección de envío: ${missing.join(', ')}.`,
+    };
   }
 
   const db = await getDb();
@@ -997,6 +1168,31 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
   if (!cart || cart.items.length === 0) {
     return { success: false, message: "El carrito está vacío." };
   }
+
+  // Recálculo autoritativo de envío en servidor
+  const [zones, settings] = await Promise.all([
+    getShippingZones(),
+    getShippingSettings(),
+  ]);
+
+  const quote = computeShippingQuote({
+    deliveryMethod,
+    postalCode: user.address?.zipCode,
+    subtotal: cart.totalPrice,
+    items: cart.items,
+    zones,
+    settings,
+  });
+
+  if (!quote.eligible) {
+    return { success: false, message: quote.message };
+  }
+
+  const subtotal = cart.totalPrice;
+  const shippingCost = quote.cost;
+  const finalTotal = subtotal + shippingCost;
+  const shippingAddressSnapshot: Address | undefined =
+    deliveryMethod === 'shipping' && user.address ? { ...user.address } : undefined;
 
   const orderItems: OrderItem[] = cart.items.map(item => ({
     productId: item.productId,
@@ -1012,27 +1208,39 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
     initialStatus = 'Pendiente de Pago';
   }
 
+  const baseOrderFields = {
+    userId: userId,
+    items: orderItems,
+    subtotal,
+    shippingCost,
+    totalPrice: finalTotal,
+    deliveryMethod,
+    shippingZoneName: quote.zoneName,
+    shippingZoneNumber: quote.zoneNumber,
+    totalWeightGrams: quote.totalWeightGrams,
+    ...(shippingAddressSnapshot ? { shippingAddress: shippingAddressSnapshot } : {}),
+    paymentMethod: paymentMethod,
+    status: initialStatus,
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
+
   // For MercadoPago, we create the preference first.
   if (paymentMethod === 'MercadoPago') {
+    let insertedOrderId: ObjectId | null = null;
     try {
       // Step 1: Create the order in DB to get an ID
-      const orderToInsert = {
-        userId: userId,
-        items: orderItems,
-        totalPrice: cart.totalPrice,
-        paymentMethod: paymentMethod,
-        status: initialStatus,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      };
-      const orderResult = await ordersCollection.insertOne(orderToInsert);
+      const orderResult = await ordersCollection.insertOne(baseOrderFields);
       const orderId = orderResult.insertedId;
+      insertedOrderId = orderId;
 
-      // Step 2: Create MP preference with the real order ID
+      // Step 2: Create MP preference with the real order ID + discriminated shipping item
       const preference = await createPreference({
         id: orderId.toString(),
         items: orderItems,
         user: user,
+        shippingCost,
+        shippingZoneName: quote.zoneName,
       });
 
       // Step 3: Update the order with the preference details
@@ -1069,26 +1277,18 @@ export async function createOrder(paymentMethod: PaymentMethod): Promise<ActionR
       return { success: true, message: "Order created, redirecting to payment.", init_point: preference.init_point };
 
     } catch (error) {
+      if (insertedOrderId) {
+        await ordersCollection.deleteOne({ _id: insertedOrderId }).catch(() => {});
+      }
       console.error("Failed to create MercadoPago preference or order:", error);
       const message = error instanceof Error ? error.message : 'An unknown error occurred with MercadoPago.';
-      // We don't create the order if the preference fails. The flow stops here.
       return { success: false, message: `No se pudo generar el enlace de pago: ${message}` };
     }
   }
 
   // --- Flow for other payment methods (Cash, Bank Transfer) ---
   try {
-    const orderToInsert = {
-      userId: userId,
-      items: orderItems,
-      totalPrice: cart.totalPrice,
-      paymentMethod: paymentMethod,
-      status: initialStatus,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    const result = await ordersCollection.insertOne(orderToInsert);
+    const result = await ordersCollection.insertOne(baseOrderFields);
     const orderId = result.insertedId;
 
     for (const item of cart.items) {
@@ -1267,71 +1467,6 @@ export async function cancelOrder(orderId: string): Promise<ActionResponse> {
 
   revalidatePath('/orders');
   return { success: true, message: 'El pedido ha sido cancelado exitosamente.' };
-}
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('es-AR', {
-    style: 'currency',
-    currency: 'ARS',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
-};
-
-
-
-
-// SHIPPING ACTIONS
-export async function calculateShipping(
-  postalCode: string,
-  cartTotal: number
-): Promise<{ cost: number; message: string, zoneName: string }> {
-
-  const numericPostalCode = parseInt(postalCode, 10);
-  if (isNaN(numericPostalCode)) {
-    return { cost: -1, message: 'Código postal inválido.', zoneName: '' };
-  }
-
-  const zone = zones.find(z => z.cps.includes(numericPostalCode));
-
-  if (!zone) {
-    // For now, return a default for zones not explicitly listed, like Zona 4
-    const defaultZone = zones.find(z => z.zona === 4);
-    if (defaultZone) {
-      // Logic for a zone based on weight, assuming a default weight for now.
-      // This part can be expanded later.
-      if (cartTotal >= defaultZone.gratisDesde) {
-        return { cost: 0, message: `¡Felicidades! Tu envío a ${defaultZone.nombre} es gratis.`, zoneName: defaultZone.nombre };
-      }
-      if (defaultZone.precioPorKg && defaultZone.minKg) {
-        const calculatedCost = defaultZone.precioPorKg * defaultZone.minKg;
-        return { cost: calculatedCost, message: `Envío a ${defaultZone.nombre}`, zoneName: defaultZone.nombre };
-      }
-      // Fallback if price per kg is not defined
-      return { cost: -1, message: 'No se pudo calcular el envío para este código postal (faltan datos de zona).', zoneName: '' };
-    }
-    return { cost: -1, message: 'No se pudo calcular el envío para este código postal.', zoneName: '' };
-  }
-
-  if (zone.gratisDesde > 0 && cartTotal >= zone.gratisDesde) {
-    return { cost: 0, message: `¡Felicidades! Tu envío a ${zone.nombre} es gratis.`, zoneName: zone.nombre };
-  }
-
-  if (zone.precio !== undefined) {
-    const remainingForFreeShipping = zone.gratisDesde - cartTotal;
-    const message = zone.gratisDesde > 0 ? `Costo de envío a ${zone.nombre}. ¡Agregá ${formatCurrency(remainingForFreeShipping)} más para obtener envío gratis!` : `Envío a ${zone.nombre}`;
-    return { cost: zone.precio, message, zoneName: zone.nombre };
-  }
-
-  // Placeholder for weight-based calculation. For now, we use the minimum.
-  if (zone.precioPorKg && zone.minKg) {
-    const remainingForFreeShipping = zone.gratisDesde - cartTotal;
-    const message = `Costo de envío a ${zone.nombre}. ¡Agregá ${formatCurrency(remainingForFreeShipping)} más para obtener envío gratis!`;
-    const calculatedCost = zone.precioPorKg * zone.minKg;
-    return { cost: calculatedCost, message, zoneName: zone.nombre };
-  }
-
-  return { cost: -1, message: 'No se pudo determinar el costo de envío.', zoneName: '' };
 }
 
 

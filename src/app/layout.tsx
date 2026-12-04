@@ -4,6 +4,7 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/providers/providers';
 import { Analytics } from '@vercel/analytics/react';
+import { getPublicShippingSummary } from '@/lib/shipping-service';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.ajalderaiz.com.ar'),
@@ -54,11 +55,12 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const shippingSummary = await getPublicShippingSummary();
   
   return (
     <html lang="es" suppressHydrationWarning>
@@ -68,7 +70,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Belleza&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&family=PT+Sans:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <Providers>
+        <Providers shippingSummary={shippingSummary}>
            {children}
         </Providers>
         <Analytics />

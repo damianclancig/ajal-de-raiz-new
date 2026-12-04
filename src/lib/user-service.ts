@@ -27,6 +27,10 @@ const userFromDoc = (doc: any): User | null => {
 };
 
 export const getAllUsers = async (): Promise<User[]> => {
+  const session = await auth();
+  if (!session?.user?.isAdmin) {
+    return [];
+  }
   try {
     const db = await getDb();
     const usersCollection = db.collection('users');

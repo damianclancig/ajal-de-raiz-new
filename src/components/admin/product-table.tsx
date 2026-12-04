@@ -146,7 +146,14 @@ export default function ProductTable({ initialProducts, searchTerm, category }: 
                         />
                       </div>
                     </TableCell>
-                    <TableCell className="hidden md:table-cell font-medium">{product.name}</TableCell>
+                    <TableCell className="hidden md:table-cell font-medium">
+                      <div>{product.name}</div>
+                      {product.hasShippingData === false && (
+                        <Badge variant="outline" className="mt-1 text-xs border-amber-500 text-amber-600 dark:text-amber-400">
+                          Falta peso / dimensiones
+                        </Badge>
+                      )}
+                    </TableCell>
                     <TableCell className="hidden md:table-cell">{product.category}</TableCell>
                     <TableCell className="hidden md:table-cell text-center">{product.countInStock}</TableCell>
                     <TableCell className="hidden md:table-cell text-center">
@@ -205,6 +212,11 @@ export default function ProductTable({ initialProducts, searchTerm, category }: 
                                 <div className="font-medium pt-1">
                                     <div>{product.name}</div>
                                     <div className="text-xs text-muted-foreground">{product.category}</div>
+                                    {product.hasShippingData === false && (
+                                      <Badge variant="outline" className="mt-1 text-[10px] border-amber-500 text-amber-600 dark:text-amber-400">
+                                        Falta peso / dimensiones
+                                      </Badge>
+                                    )}
                                 </div>
                             </div>
                             <div className="flex flex-shrink-0">

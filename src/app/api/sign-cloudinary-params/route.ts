@@ -1,5 +1,5 @@
-
 import { v2 as cloudinary } from 'cloudinary';
+import { auth } from '@/auth';
 
 // Configure Cloudinary at the module level
 cloudinary.config({
@@ -8,38 +8,55 @@ cloudinary.config({
   api_secret: process.env.CLOUDINARY_SECRET,
 });
 
+const USER_ALLOWED_FOLDERS = new Set([
+  'ajal-de-raiz/Comprobantes',
+  'ajal-de-raiz/Profiles',
+]);
+
+const ADMIN_ALLOWED_FOLDERS = new Set([
+  ...USER_ALLOWED_FOLDERS,
+  'ajal-de-raiz/Productos',
+  'ajal-de-raiz/Novedades',
+]);
+
 export async function POST(request: Request) {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const timestamp = Math.round(new Date().getTime() / 1000);
-  
+
   try {
-    const body = await request.json().catch(() => ({})); // Handle empty body
+    const body = await request.json().catch(() => ({}));
     const { transformation, folder } = body;
 
-    const paramsToSign: { timestamp: number, transformation?: string, folder?: string } = { timestamp };
-    
-    // Only add transformation to signature if it was requested
-    if (transformation) {
-      paramsToSign.transformation = transformation;
+    const allowedFolders = session.user.isAdmin ? ADMIN_ALLOWED_FOLDERS : USER_ALLOWED_FOLDERS;
+    if (typeof folder !== 'string' || !allowedFolders.has(folder)) {
+      return Response.json({ error: 'Forbidden upload folder' }, { status: 403 });
     }
-    
-    // Only add folder to signature if it was requested
-    if (folder) {
-        paramsToSign.folder = folder;
+
+    const paramsToSign: { timestamp: number; transformation?: string; folder: string } = {
+      timestamp,
+      folder,
+    };
+
+    if (typeof transformation === 'string' && transformation.length > 0) {
+      paramsToSign.transformation = transformation;
     }
 
     const signature = cloudinary.utils.api_sign_request(
       paramsToSign,
       process.env.CLOUDINARY_SECRET!
     );
-    
-    // Return transformation in the response if it was used
+
     const responseBody: { signature: string; timestamp: number; transformation?: string } = {
       signature,
       timestamp,
     };
 
-    if (transformation) {
-      responseBody.transformation = transformation;
+    if (paramsToSign.transformation) {
+      responseBody.transformation = paramsToSign.transformation;
     }
 
     return Response.json(responseBody);

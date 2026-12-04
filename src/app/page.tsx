@@ -7,6 +7,7 @@ import ShippingZonesSection from "@/components/home/shipping-zones-section";
 import { getFeaturedProducts } from "@/lib/product-service";
 import { getActiveSlides } from "@/lib/slide-service";
 import { getAllServices } from "@/lib/service-service";
+import { getPublicShippingSummary } from "@/lib/shipping-service";
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -18,10 +19,11 @@ import { auth } from "@/auth";
 
 export default async function Home() {
   const session = await auth();
-  const [featuredProducts, slides, services] = await Promise.all([
+  const [featuredProducts, slides, services, shippingSummary] = await Promise.all([
     getFeaturedProducts(),
     getActiveSlides(),
-    getAllServices()
+    getAllServices(),
+    getPublicShippingSummary(),
   ]);
 
   return (
@@ -30,7 +32,7 @@ export default async function Home() {
       <FeaturedProducts products={featuredProducts} isAdmin={session?.user?.isAdmin} />
       <ServicesSection services={services} />
       <ContactSection />
-      <ShippingZonesSection />
+      <ShippingZonesSection shippingSummary={shippingSummary} />
     </div>
   );
 }

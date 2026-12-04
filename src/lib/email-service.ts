@@ -1,6 +1,4 @@
 
-'use server';
-
 import { toast } from '@/hooks/use-toast';
 import { Order, User } from './types';
 
@@ -132,15 +130,31 @@ export async function sendNewOrderNotification(order: Order, user: User): Promis
     const fromEmail = process.env.MAILEROO_FROM_EMAIL;
     if (!toEmail || !fromEmail) return;
 
+    const subtotal = typeof order.subtotal === 'number' ? order.subtotal : order.totalPrice;
+    const shippingCost = typeof order.shippingCost === 'number' ? order.shippingCost : 0;
+    const deliveryLabel =
+      order.deliveryMethod === 'pickup'
+        ? order.shippingZoneName || 'Retiro en punto de encuentro (Bernal)'
+        : `Envío a domicilio (${order.shippingZoneName || 'Zona no especificada'})`;
+
+    const addressHtml =
+      order.deliveryMethod !== 'pickup' && order.shippingAddress
+        ? `<p><strong>Dirección de Envío:</strong> ${order.shippingAddress.street || ''} ${order.shippingAddress.number || ''}${order.shippingAddress.floorOrApt ? ` (${order.shippingAddress.floorOrApt})` : ''}${order.shippingAddress.betweenStreets ? ` — Entre: ${order.shippingAddress.betweenStreets}` : ''}, ${order.shippingAddress.neighborhood ? `${order.shippingAddress.neighborhood}, ` : ''}${order.shippingAddress.city || ''}, ${order.shippingAddress.province || ''} (CP ${order.shippingAddress.zipCode || ''})${order.shippingAddress.instructions ? `<br/><em>Indicaciones:</em> ${order.shippingAddress.instructions}` : ''}</p>`
+        : '';
+
     const subject = `¡Nuevo Pedido! - #${order.id.substring(0, 8)}`;
-    const plainBody = `Has recibido un nuevo pedido de ${user.name} (${user.email}) por un total de $${order.totalPrice}. Método de pago: ${order.paymentMethod}.`;
+    const plainBody = `Has recibido un nuevo pedido de ${user.name} (${user.email}). Subtotal: $${subtotal.toFixed(2)}, Envío: $${shippingCost.toFixed(2)}, Total: $${order.totalPrice.toFixed(2)}. Modalidad: ${deliveryLabel}. Método de pago: ${order.paymentMethod}.`;
     const htmlContent = `
-        <p>Has recibido un nuevo pedido de <strong>${user.name}</strong> (${user.email}).</p>
+        <p>Has recibido un nuevo pedido de <strong>${user.name}</strong> (${user.email})${user.phone ? ` — Tel: ${user.phone}` : ''}.</p>
         <ul>
             <li><strong>ID Pedido:</strong> ${order.id}</li>
+            <li><strong>Modalidad:</strong> ${deliveryLabel}</li>
+            <li><strong>Subtotal:</strong> $${subtotal.toFixed(2)}</li>
+            <li><strong>Envío:</strong> ${shippingCost === 0 ? 'Gratis' : `$${shippingCost.toFixed(2)}`}</li>
             <li><strong>Monto Total:</strong> $${order.totalPrice.toFixed(2)}</li>
             <li><strong>Método de Pago:</strong> ${order.paymentMethod}</li>
         </ul>
+        ${addressHtml}
         <p style="text-align: center; margin-top: 20px;">
             <a href="${process.env.NEXTAUTH_URL}/admin/orders/${order.id}" style="display: inline-block; padding: 12px 24px; background-color: #3b7e4c; color: #ffffff; text-decoration: none; border-radius: 5px; font-weight: bold;">
                 Ver Pedido
