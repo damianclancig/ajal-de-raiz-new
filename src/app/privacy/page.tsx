@@ -41,7 +41,7 @@ export default function PrivacyPolicyPage() {
             <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-4xl text-center">Política de Privacidad</CardTitle>
-                    <p className="text-center text-xs text-muted-foreground mt-2">Última actualización: 1/7/2026</p>
+                    <p className="text-center text-xs text-muted-foreground mt-2">Última actualización: 3/12/2026</p>
                 </CardHeader>
                 <CardContent className="prose prose-stone dark:prose-invert max-w-none space-y-8">
                     <p className="text-center text-muted-foreground">
@@ -52,45 +52,53 @@ export default function PrivacyPolicyPage() {
                     <Section title="1. Información que Recopilamos">
                         <p>Recopilamos la información estrictamente necesaria para ofrecerte una experiencia de compra fluida y segura. Esto incluye:</p>
                         <ul className="list-disc pl-5 space-y-1">
-                            <li><strong>Datos de Identificación y Contacto:</strong> Nombre, apellido, dirección de correo electrónico, número de teléfono y dirección de entrega.</li>
-                            <li><strong>Información de Transacciones:</strong> Detalles de los productos adquiridos, método de pago seleccionado y fecha de la compra.</li>
-                            <li><strong>Datos de Navegación:</strong> Dirección IP, tipo de navegador y cookies de sesión necesarias para el correcto funcionamiento del carrito y el inicio de sesión.</li>
+                            <li><strong>Datos de Identificación y Contacto:</strong> nombre completo, correo electrónico, número de teléfono / WhatsApp y, opcionalmente, foto de perfil.</li>
+                            <li><strong>Dirección de Entrega (para envíos a domicilio):</strong> país, código postal, provincia, ciudad/localidad, barrio, calle, altura, piso/departamento, entre calles e indicaciones adicionales. Al confirmar un pedido con envío a domicilio, se conserva una copia histórica (<em>snapshot</em>) de la dirección asociada a esa orden como respaldo logístico y comercial.</li>
+                            <li><strong>Información de Transacciones y Comprobantes:</strong> productos adquiridos, modalidad de entrega, costo de envío, método de pago seleccionado, identificadores de operación de MercadoPago y comprobantes de transferencia bancaria que subas voluntariamente.</li>
+                            <li><strong>Datos Técnicos y de Navegación:</strong> cookies de sesión e idioma necesarias para el inicio de sesión y el carrito, verificación antispam en formularios y métricas agregadas de rendimiento.</li>
                         </ul>
                     </Section>
 
                     <Section title="2. Uso de la Información">
                         <p>Tus datos personales son utilizados para las siguientes finalidades:</p>
                         <ul className="list-disc pl-5 space-y-1">
-                            <li>Procesar y gestionar tus pedidos de plantas y accesorios.</li>
-                            <li>Coordinar los envíos y entregas a domicilio de forma correcta.</li>
-                            <li>Brindarte soporte al cliente, responder consultas y gestionar devoluciones en los casos contemplados.</li>
-                            <li>Cumplir con las obligaciones legales y de facturación que apliquen al comercio electrónico.</li>
-                            <li>Enviar comunicaciones informativas o promocionales únicamente si has prestado tu consentimiento expreso para ello.</li>
+                            <li>Procesar, facturar y gestionar tus pedidos de plantas, accesorios y servicios.</li>
+                            <li>Calcular costos y zonas de envío, despachar paquetes y coordinar entregas propias o retiros en punto de encuentro en Bernal por WhatsApp.</li>
+                            <li>Verificar pagos por transferencia bancaria o acreditar pagos realizados mediante MercadoPago.</li>
+                            <li>Enviar correos transaccionales vinculados a tu cuenta y pedidos (notificaciones de compra y restablecimiento de contraseña).</li>
+                            <li>Brindarte soporte al cliente, atender consultas o reclamos y prevenir accesos no autorizados o spam.</li>
                         </ul>
                     </Section>
 
                     <Section title="3. Protección y Seguridad de los Datos">
                         <p>Implementamos medidas de seguridad técnicas y organizativas para evitar la pérdida, mal uso, alteración o acceso no autorizado a tus datos personales:</p>
                         <ul className="list-disc pl-5 space-y-1">
-                            <li><strong>Transacciones Seguras:</strong> No almacenamos ni tenemos acceso a tus datos de tarjetas de crédito o débito. Todo el proceso de pago se realiza de manera segura y encriptada a través de la pasarela de pagos integrada de <strong>MercadoPago</strong>.</li>
-                            <li><strong>Acceso Restringido:</strong> Solo el personal autorizado de Ajal de Raíz encargado del procesamiento de pedidos tiene acceso a la base de datos de usuarios.</li>
+                            <li><strong>Transacciones Seguras:</strong> no almacenamos ni tenemos acceso a los datos de tus tarjetas de crédito o débito. Los pagos electrónicos son procesados directamente por <strong>MercadoPago</strong> bajo sus estándares de seguridad y cifrado.</li>
+                            <li><strong>Contraseñas Cifradas:</strong> las credenciales de acceso se almacenan mediante hash seguro (bcrypt) y nunca en texto plano.</li>
+                            <li><strong>Acceso Restringido:</strong> únicamente los administradores autorizados de Ajal de Raíz pueden acceder a la información de pedidos y usuarios para su gestión operativa.</li>
                         </ul>
                     </Section>
 
-                    <Section title="4. Compartir Información con Terceros">
-                        <p>No vendemos, alquilamos ni comercializamos tus datos personales bajo ninguna circunstancia. No obstante, para prestar nuestros servicios de manera eficaz, compartimos información de forma limitada con los siguientes proveedores externos:</p>
+                    <Section title="4. Proveedores y Transferencia Limitada a Terceros">
+                        <p>No vendemos, alquilamos ni comercializamos tus datos personales bajo ninguna circunstancia. Para operar la plataforma y cumplir con tus pedidos, únicamente compartimos la información estrictamente indispensable con los siguientes terceros:</p>
                         <ul className="list-disc pl-5 space-y-1">
-                            <li><strong>Empresas de mensajería y logística:</strong> Para poder enviar y entregar los pedidos en tu domicilio (compartimos únicamente nombre, dirección de entrega y teléfono de contacto).</li>
-                            <li><strong>Proveedores de tecnología:</strong> Servicios de hosting, bases de datos (MongoDB) e infraestructura de autenticación que operan bajo rigurosas cláusulas de confidencialidad.</li>
+                            <li><strong>Empresas de mensajería, flete y correo:</strong> nombre, dirección de entrega completa y teléfono de contacto para despachar y entregar pedidos en Zonas 3 y 4.</li>
+                            <li><strong>MercadoPago:</strong> datos básicos de identificación y detalle de ítems/envío necesarios para generar y confirmar pagos.</li>
+                            <li><strong>Cloudinary:</strong> almacenamiento seguro de archivos multimedia cargados por usuarios (fotos de perfil y comprobantes de transferencia bancaria).</li>
+                            <li><strong>Maileroo:</strong> envío de correos electrónicos transaccionales (recuperación de contraseña, formularios de contacto y avisos de pedidos).</li>
+                            <li><strong>Infraestructura, seguridad y analítica:</strong> proveedores de alojamiento web, base de datos (<strong>MongoDB</strong>), protección antispam (<strong>Google reCAPTCHA</strong>) y métricas agregadas de uso (<strong>Vercel Analytics</strong>).</li>
                         </ul>
                     </Section>
 
-                    <Section title="5. Tus Derechos (Derechos ARCO)">
-                        <p>Conforme a la Ley N° 25.326 de Protección de Datos Personales de la República Argentina, tienes derecho a acceder, rectificar, actualizar y solicitar la supresión de tus datos de nuestra base de datos. Para ejercer estos derechos, puedes enviarnos una solicitud formal detallando tu caso a través de nuestros canales de contacto.</p>
+                    <Section title="5. Tus Derechos (Ley N° 25.326 — Derechos ARCO)">
+                        <p>Conforme a la <strong>Ley N° 25.326 de Protección de Datos Personales</strong> de la República Argentina, tienes derecho a acceder, rectificar, actualizar y solicitar la supresión de tus datos personales almacenados en nuestra base de datos. Puedes editar tus datos desde la sección <em>Mi Perfil</em> o enviarnos una solicitud formal a través de nuestros canales de contacto.</p>
+                        <p className="text-xs pt-2">
+                            <em>El titular de los datos personales tiene la facultad de ejercer el derecho de acceso a los mismos en forma gratuita a intervalos no inferiores a seis meses, salvo que se acredite un interés legítimo al efecto conforme lo establecido en el artículo 14, inciso 3 de la Ley N° 25.326. La <strong>Agencia de Acceso a la Información Pública (AAIP)</strong>, en su carácter de Órgano de Control de la Ley N° 25.326, tiene la atribución de atender las denuncias y reclamos que interpongan quienes resulten afectados en sus derechos por incumplimiento de las normas vigentes en materia de protección de datos personales.</em>
+                        </p>
                     </Section>
 
                     <Section title="6. Modificaciones a esta Política">
-                        <p>Nos reservamos el derecho de modificar esta Política de Privacidad en cualquier momento. Cualquier cambio será publicado en esta misma sección, indicando la fecha de la última actualización arriba detallada.</p>
+                        <p>Nos reservamos el derecho de modificar esta Política de Privacidad en cualquier momento para reflejar cambios operativos o legales. Cualquier actualización será publicada en esta misma página indicando la fecha de última revisión.</p>
                     </Section>
 
                     <Section title="7. Contacto">
